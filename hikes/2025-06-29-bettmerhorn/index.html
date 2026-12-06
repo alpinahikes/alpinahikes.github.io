@@ -52,7 +52,7 @@ h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:7
 .note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
 .map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
 .prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
-.map svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+.map:not(.lf) svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
 .dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
 .dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
@@ -74,6 +74,7 @@ footer img{height:26px;width:auto}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.play span{transition:none}}
 .map.lf{aspect-ratio:1/1;overflow:hidden;z-index:0}
+.leaflet-control-attribution{font-size:11px}
 .leaflet-container{font:14px/1.4 Barlow,sans-serif}
 .leaflet-tooltip.lbl{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px "Barlow Condensed",sans-serif;padding:2px 8px}
 .leaflet-tooltip.lbl::before{display:none}
@@ -222,7 +223,7 @@ gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go
 if(window.L){
 const T=window.__T,el=document.getElementById('map'),prof=document.getElementById('prof');
 el.dataset.lf=1;el.innerHTML='';el.classList.add('lf');el.removeAttribute('role');el.setAttribute('aria-label','Topographic map of the route');
-const m=L.map(el,{scrollWheelZoom:false});
+const m=L.map(el,{scrollWheelZoom:false});m.attributionControl.setPrefix(false);
 L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
 m.on('focus click',()=>m.scrollWheelZoom.enable());m.on('blur mouseout',()=>m.scrollWheelZoom.disable());
 const pts=T.map(p=>[p[0],p[1]]);
