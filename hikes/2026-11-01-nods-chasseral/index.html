@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chasseral from Nods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map:not(.lf) svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+.map.lf{aspect-ratio:1/1;overflow:hidden;z-index:0}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-container{font:14px/1.4 Barlow,sans-serif}
+.leaflet-tooltip.lbl{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px "Barlow Condensed",sans-serif;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.prof{cursor:crosshair}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Route</a></li><li><a href="../../#map">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Jura bernois, Switzerland · 1 November 2026</p>
+    <h1>Chasseral from Nods</h1>
+    <p>A loop from Nods through autumn beech woods to the top of the Chasseral, the highest point of the Bernese Jura, under a dramatic sky.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T2</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">11.0 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 720 m</div><div class="lab">Ascent (↓ 660 m)</div></div>
+    <div><div class="num">1606 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">3 h 40</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Loop</div><div class="lab">Start and finish in Nods</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Autumn woods and a stormy summit</h2>
+      <div class="prose">
+        <p>We started in Nods, above the Lac de Bienne, on a mild All Saints' Day. The beech woods above the village were deep in fallen leaves, and the path climbed steadily through them.</p>
+        <p>Above the trees the forest gives way to open pastures and old stone walls. The weather changed as we climbed, and dark clouds were building over the ridge.</p>
+        <p>The Chasseral, at 1606 m, has its tall antenna and wide views over the Swiss Plateau and the Jura. We walked a while along the summit ridge in the wind and came down by another way to Nods.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.instagram.com/alpinahikes/" aria-label="Watch the reel on Instagram">
+        <img src="img/video.jpg" alt="Chasseral from Nods">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The reel from this day, on Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 720 m of climbing on a loop of 11 km. Forest paths and open pastures, steady but never difficult: T2. On top the wind can be strong and cold, even when it is mild in the valley.</p>
+        </div>
+        <a class="dl" href="2026-11-01_Nods-Chasseral.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for Switzerland: <a href="https://map.geo.admin.ch">swisstopo</a>), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Autumn beech woods above Nods" loading="lazy"><figcaption>Autumn beech woods above Nods</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="Fallen leaves on the forest path" loading="lazy"><figcaption>Fallen leaves on the forest path</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Stone steps onto the pastures" loading="lazy"><figcaption>Stone steps onto the pastures</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="Out of the trees" loading="lazy"><figcaption>Out of the trees</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="Along an old stone wall" loading="lazy"><figcaption>Along an old stone wall</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="Clouds over the summit ridge" loading="lazy"><figcaption>Clouds over the summit ridge</figcaption></figure>
+      <figure><img src="img/g7.jpg" alt="The Chasseral antenna" loading="lazy"><figcaption>The Chasseral antenna</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>Train to La Neuveville or Biel, then bus to Nods.</p></div>
+      <div><h3>Season</h3><p>Spring to late autumn. In November we had golden woods and changing weather.</p></div>
+      <div><h3>Water and food</h3><p>The Hôtel Chasseral near the top. Nothing in the woods.</p></div>
+      <div><h3>Good to know</h3><p>A popular summit with a road to the top, so expect people on fine days.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[47.11238,7.07989,889,0],[47.11247,7.08035,891,43],[47.11269,7.08071,891,80],[47.11299,7.08083,890,118],[47.11332,7.08086,891,155],[47.11366,7.08077,893,195],[47.11399,7.08065,896,234],[47.11429,7.08056,900,268],[47.11457,7.08042,904,302],[47.11485,7.08033,907,335],[47.11514,7.08014,910,371],[47.11544,7.07995,914,407],[47.11573,7.07977,918,444],[47.11599,7.07956,921,479],[47.11627,7.07942,926,517],[47.11657,7.07927,930,552],[47.11689,7.07918,935,589],[47.1172,7.07905,940,625],[47.11749,7.07892,943,660],[47.11765,7.07853,945,696],[47.1178,7.0781,948,732],[47.11798,7.07771,953,768],[47.11805,7.07731,958,800],[47.1181,7.07689,964,833],[47.11821,7.07652,971,863],[47.11836,7.07612,979,898],[47.1184,7.07571,984,929],[47.11846,7.07532,990,961],[47.11858,7.07496,995,994],[47.11875,7.07465,1001,1024],[47.11894,7.07433,1007,1057],[47.11912,7.07397,1012,1091],[47.11931,7.07364,1018,1124],[47.1193,7.07371,1016,1159],[47.11952,7.07349,1023,1190],[47.11969,7.07312,1029,1226],[47.11991,7.07282,1035,1260],[47.12013,7.07259,1042,1292],[47.12024,7.07253,1044,1326],[47.12042,7.07226,1051,1359],[47.12065,7.07207,1059,1392],[47.12092,7.07221,1065,1424],[47.12117,7.07211,1072,1455],[47.12126,7.07171,1077,1487],[47.12132,7.07128,1082,1522],[47.1214,7.07087,1085,1554],[47.12147,7.07045,1091,1588],[47.12163,7.0704,1096,1623],[47.12183,7.07071,1100,1657],[47.12208,7.07098,1106,1693],[47.12232,7.07121,1111,1726],[47.12259,7.07134,1118,1759],[47.12287,7.07158,1122,1795],[47.12308,7.07189,1124,1829],[47.12317,7.07175,1131,1862],[47.12319,7.07135,1135,1893],[47.12317,7.07091,1142,1927],[47.12326,7.07052,1149,1962],[47.12352,7.07062,1155,1993],[47.12352,7.07026,1161,2026],[47.12358,7.06988,1167,2058],[47.12374,7.06951,1173,2091],[47.12394,7.06971,1179,2125],[47.12419,7.06993,1183,2158],[47.12433,7.06982,1190,2191],[47.12446,7.06948,1196,2225],[47.12472,7.06964,1202,2258],[47.1248,7.06939,1207,2288],[47.1249,7.06901,1213,2321],[47.12508,7.06868,1219,2353],[47.12513,7.06838,1224,2385],[47.12515,7.06796,1228,2418],[47.1252,7.06761,1233,2450],[47.1253,7.06729,1239,2481],[47.12533,7.06684,1244,2517],[47.12533,7.06645,1248,2546],[47.12537,7.06602,1254,2582],[47.12544,7.06561,1260,2617],[47.12553,7.06519,1266,2652],[47.12566,7.06481,1272,2686],[47.12574,7.06442,1277,2718],[47.12576,7.06402,1282,2751],[47.12566,7.0636,1283,2787],[47.12559,7.06316,1285,2821],[47.12543,7.06276,1286,2857],[47.12527,7.06232,1287,2894],[47.1251,7.0619,1288,2932],[47.12503,7.06166,1287,2970],[47.12481,7.06129,1288,3007],[47.12471,7.06088,1291,3043],[47.12468,7.06047,1300,3075],[47.12463,7.06005,1305,3108],[47.12457,7.05967,1309,3138],[47.12454,7.05928,1314,3168],[47.12454,7.05888,1321,3198],[47.12451,7.05844,1328,3233],[47.12453,7.05801,1333,3266],[47.12453,7.05762,1340,3297],[47.12457,7.05721,1347,3329],[47.12458,7.05677,1353,3362],[47.12463,7.05638,1362,3394],[47.12466,7.05597,1370,3426],[47.12469,7.05558,1376,3459],[47.12471,7.05518,1383,3490],[47.12471,7.05474,1391,3524],[47.12473,7.05433,1397,3556],[47.12477,7.05389,1405,3591],[47.12481,7.05347,1412,3623],[47.12486,7.05305,1416,3656],[47.12497,7.05266,1422,3690],[47.12486,7.05226,1429,3724],[47.12494,7.05189,1433,3754],[47.12503,7.05154,1436,3783],[47.12523,7.05124,1444,3816],[47.12538,7.05096,1450,3849],[47.12558,7.05063,1456,3883],[47.1258,7.05033,1462,3917],[47.12592,7.04992,1467,3951],[47.12604,7.04956,1477,3982],[47.12622,7.04924,1485,4013],[47.12635,7.04888,1492,4045],[47.12652,7.04858,1502,4075],[47.12668,7.04819,1510,4110],[47.12679,7.04779,1516,4143],[47.12691,7.04738,1526,4177],[47.12701,7.04696,1531,4212],[47.12699,7.04654,1537,4244],[47.12692,7.04617,1539,4274],[47.12711,7.04598,1548,4306],[47.12737,7.04611,1550,4338],[47.12763,7.04629,1551,4372],[47.12784,7.04659,1554,4406],[47.12808,7.04682,1555,4438],[47.12833,7.0469,1559,4471],[47.12848,7.04728,1559,4506],[47.12859,7.04768,1558,4540],[47.12871,7.04808,1560,4573],[47.12886,7.04849,1561,4609],[47.129,7.04892,1563,4645],[47.12911,7.04934,1564,4680],[47.12926,7.04978,1564,4717],[47.12942,7.0502,1568,4754],[47.12965,7.05055,1567,4792],[47.12984,7.05094,1566,4828],[47.13009,7.05122,1568,4864],[47.13038,7.05139,1574,4899],[47.13067,7.05152,1574,4933],[47.13097,7.05165,1578,4969],[47.13108,7.0521,1582,5006],[47.13123,7.05248,1582,5040],[47.13142,7.05285,1586,5074],[47.13164,7.05285,1580,5106],[47.13151,7.05303,1589,5143],[47.13164,7.05338,1591,5173],[47.13177,7.05375,1594,5205],[47.13193,7.05411,1597,5237],[47.13209,7.05449,1600,5271],[47.13229,7.0549,1599,5309],[47.13235,7.05533,1601,5345],[47.13232,7.0558,1601,5382],[47.13239,7.05625,1603,5418],[47.13253,7.05668,1605,5455],[47.13261,7.05717,1602,5493],[47.13272,7.05764,1597,5531],[47.13286,7.05814,1599,5573],[47.13295,7.05865,1600,5613],[47.13303,7.05913,1606,5650],[47.13307,7.05957,1607,5684],[47.13303,7.06005,1602,5721],[47.13296,7.06048,1596,5756],[47.13312,7.06086,1598,5791],[47.13328,7.06125,1601,5827],[47.13346,7.0616,1602,5861],[47.13338,7.06117,1604,5898],[47.13334,7.0608,1604,5936],[47.1333,7.06036,1604,5970],[47.13317,7.0601,1606,6003],[47.13305,7.05959,1607,6045],[47.13303,7.05932,1607,6080],[47.13297,7.05883,1604,6118],[47.13289,7.05831,1599,6159],[47.13277,7.05784,1598,6197],[47.13259,7.05737,1598,6238],[47.13256,7.05687,1604,6277],[47.13244,7.05638,1604,6317],[47.13233,7.05586,1602,6358],[47.13232,7.0553,1601,6401],[47.13219,7.0548,1600,6443],[47.13204,7.05434,1600,6482],[47.1319,7.05389,1597,6521],[47.13173,7.05341,1594,6562],[47.13156,7.05303,1590,6599],[47.13141,7.05262,1588,6637],[47.13122,7.05224,1586,6674],[47.1311,7.05183,1579,6709],[47.13085,7.05149,1579,6748],[47.13068,7.05108,1587,6785],[47.13045,7.05073,1584,6822],[47.13032,7.05034,1584,6857],[47.13012,7.05004,1583,6889],[47.12989,7.04966,1580,6929],[47.12969,7.04932,1577,6966],[47.12943,7.04899,1573,7004],[47.12921,7.04863,1569,7043],[47.12903,7.04821,1566,7082],[47.12884,7.04786,1563,7117],[47.12863,7.04749,1559,7154],[47.12836,7.04705,1558,7200],[47.1281,7.04688,1554,7234],[47.12779,7.04665,1552,7273],[47.12746,7.04647,1550,7313],[47.12717,7.04615,1550,7354],[47.12697,7.04604,1544,7389],[47.12699,7.04649,1538,7427],[47.12702,7.04698,1532,7465],[47.1269,7.04747,1524,7505],[47.12675,7.0479,1515,7541],[47.12659,7.04842,1506,7585],[47.12638,7.04886,1494,7626],[47.12618,7.04929,1483,7667],[47.12599,7.04967,1473,7703],[47.12587,7.05011,1464,7739],[47.12566,7.05051,1458,7778],[47.12544,7.05089,1450,7816],[47.12519,7.05128,1442,7859],[47.12497,7.05173,1431,7901],[47.1249,7.05218,1427,7937],[47.12498,7.05266,1421,7975],[47.12487,7.05311,1415,8013],[47.12482,7.05361,1406,8051],[47.12484,7.05412,1400,8091],[47.12497,7.05461,1399,8133],[47.12505,7.05504,1395,8168],[47.12513,7.05548,1393,8203],[47.12519,7.05589,1388,8235],[47.12522,7.05631,1383,8267],[47.12532,7.05674,1378,8302],[47.12536,7.05715,1373,8335],[47.12536,7.05757,1368,8367],[47.1254,7.05803,1362,8403],[47.12547,7.05847,1357,8439],[47.12555,7.05887,1350,8471],[47.12551,7.0593,1343,8506],[47.12557,7.05972,1337,8540],[47.12554,7.0601,1331,8571],[47.12558,7.06055,1323,8607],[47.12561,7.06094,1316,8637],[47.12569,7.06136,1310,8671],[47.12565,7.06176,1304,8702],[47.12568,7.06218,1298,8734],[47.12568,7.06259,1291,8767],[47.12568,7.063,1286,8800],[47.12567,7.06324,1281,8834],[47.12576,7.0638,1280,8878],[47.12578,7.06427,1278,8915],[47.12577,7.06472,1272,8953],[47.12562,7.06514,1267,8991],[47.12549,7.06556,1261,9026],[47.12542,7.06597,1255,9059],[47.12538,7.06643,1249,9095],[47.12539,7.06685,1244,9129],[47.12536,7.0673,1239,9166],[47.12523,7.06766,1235,9203],[47.12517,7.06803,1229,9237],[47.12517,7.0685,1223,9274],[47.125,7.06889,1218,9311],[47.12487,7.06928,1212,9345],[47.12482,7.06957,1208,9377],[47.12459,7.06958,1202,9413],[47.12437,7.06966,1195,9448],[47.12431,7.06998,1189,9481],[47.12401,7.0698,1182,9518],[47.1238,7.06949,1177,9551],[47.12364,7.0698,1171,9585],[47.12356,7.07021,1164,9618],[47.12359,7.07065,1159,9652],[47.12329,7.07049,1152,9688],[47.12323,7.07087,1146,9718],[47.12322,7.07136,1140,9756],[47.12321,7.07181,1134,9791],[47.12306,7.07187,1129,9828],[47.12283,7.07155,1125,9863],[47.12256,7.07134,1120,9898],[47.12227,7.07119,1114,9933],[47.12202,7.07092,1109,9968],[47.12176,7.07069,1103,10003],[47.12159,7.07037,1099,10041],[47.12146,7.07058,1094,10076],[47.12142,7.07104,1088,10113],[47.12135,7.07151,1083,10150],[47.12126,7.07191,1079,10183],[47.12107,7.0722,1075,10217],[47.12079,7.07223,1068,10250],[47.12055,7.07214,1061,10284],[47.12037,7.07248,1053,10317],[47.1201,7.07265,1045,10350],[47.11989,7.07288,1039,10380],[47.11967,7.07316,1033,10416],[47.11956,7.07355,1028,10449],[47.11931,7.07372,1022,10483],[47.11907,7.07408,1014,10522],[47.11887,7.07451,1009,10562],[47.11864,7.07486,1002,10599],[47.11849,7.07525,995,10635],[47.11841,7.07574,989,10673],[47.11833,7.0762,983,10710],[47.11817,7.07662,973,10746],[47.11805,7.07706,966,10783],[47.11801,7.07756,959,10821],[47.11782,7.07797,954,10859],[47.11764,7.07842,949,10898],[47.11745,7.07883,947,10937],[47.11719,7.079,943,10973],[47.11717,7.07894,942,10978]];window.__T=T;const END_LABEL='';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  if(map.dataset.lf)return;
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Nods</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Chasseral, 1606 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+if(window.L){
+const T=window.__T,el=document.getElementById('map'),prof=document.getElementById('prof');
+el.dataset.lf=1;el.innerHTML='';el.classList.add('lf');el.removeAttribute('role');el.setAttribute('aria-label','Topographic map of the route');
+const m=L.map(el,{scrollWheelZoom:false});m.attributionControl.setPrefix(false);
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+m.on('focus click',()=>m.scrollWheelZoom.enable());m.on('blur mouseout',()=>m.scrollWheelZoom.disable());
+const pts=T.map(p=>[p[0],p[1]]);
+L.polyline(pts,{color:'#fff',weight:7,opacity:.9}).addTo(m);
+const line=L.polyline(pts,{color:'#ff5b3e',weight:4}).addTo(m);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]),last=T[T.length-1];
+L.circleMarker(pts[0],{radius:7,color:'#16191d',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip("Nods",{permanent:true,direction:'left',className:'lbl',offset:[-8,0]});
+const END_LABEL="";
+if(END_LABEL)L.circleMarker([last[0],last[1]],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1}).addTo(m).bindTooltip(END_LABEL,{permanent:true,direction:'right',className:'lbl',offset:[8,0]});
+L.circleMarker([hi[0],hi[1]],{radius:8,color:'#fff',weight:3,fillColor:'#ff5b3e',fillOpacity:1}).addTo(m).bindTooltip("Chasseral, 1606 m",{permanent:true,direction:'top',className:'lbl',offset:[0,-8]});
+m.fitBounds(line.getBounds(),{padding:[40,40]});
+new ResizeObserver(()=>m.invalidateSize()).observe(el);
+const dot=L.circleMarker(pts[0],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1});
+const D=last[3];
+prof.addEventListener('pointermove',e=>{const r=prof.getBoundingClientRect(),d=Math.max(0,Math.min(1,(e.clientX-r.left-48)/(r.width-64)))*D;
+  let b=T[0];for(const p of T){if(Math.abs(p[3]-d)<Math.abs(b[3]-d))b=p}dot.setLatLng([b[0],b[1]]).addTo(m)});
+prof.addEventListener('pointerleave',()=>dot.remove());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oulettes de Gaube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map:not(.lf) svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+.map.lf{aspect-ratio:1/1;overflow:hidden;z-index:0}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-container{font:14px/1.4 Barlow,sans-serif}
+.leaflet-tooltip.lbl{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px "Barlow Condensed",sans-serif;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.prof{cursor:crosshair}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Route</a></li><li><a href="../../#map">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Hautes-Pyrénées, France · 6 October 2025</p>
+    <h1>Oulettes de Gaube</h1>
+    <p>From Pont d'Espagne past the Lac de Gaube and up a long, quiet valley to the Refuge des Oulettes de Gaube, under the north face of the Vignemale.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T2</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">17.3 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 710 m</div><div class="lab">Ascent (↓ 700 m)</div></div>
+    <div><div class="num">2151 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">6 h 30</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Out &amp; back</div><div class="lab">Start and finish at Pont d'Espagne</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Under the Vignemale</h2>
+      <div class="prose">
+        <p>We set off from Pont d'Espagne, above Cauterets, on a cold and clear October morning, and walked up through the pines to the Lac de Gaube. The lake was perfectly still, with the mountains mirrored in it.</p>
+        <p>Beyond the lake the path follows the Gave des Oulettes up a long valley. Small cascades, then open meadows, and the walls on both sides getting higher and steeper as we went.</p>
+        <p>The Refuge des Oulettes de Gaube sits at 2151 m, right below the north face of the Vignemale, with its glacier and gullies. We stopped there for a long while before walking back down the same way.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.instagram.com/alpinahikes/" aria-label="Watch the reel on Instagram">
+        <img src="img/video.jpg" alt="Oulettes de Gaube">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The reel from this day, on Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 710 m of climbing spread over 17 km, so the gradient is gentle almost everywhere. A good, well-marked path with no exposure: T2. Long rather than hard, so start early, especially in autumn when the days are short.</p>
+        </div>
+        <a class="dl" href="2025-10-06_Oulettes-de-Gaube.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for France: <a href="https://www.geoportail.gouv.fr">IGN Géoportail</a>), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="The Lac de Gaube in the morning" loading="lazy"><figcaption>The Lac de Gaube in the morning</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="The Gave des Oulettes in the woods" loading="lazy"><figcaption>The Gave des Oulettes in the woods</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Cascades along the stream" loading="lazy"><figcaption>Cascades along the stream</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="Meadows in the upper valley" loading="lazy"><figcaption>Meadows in the upper valley</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="Into the high valley" loading="lazy"><figcaption>Into the high valley</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="The valley at the refuge" loading="lazy"><figcaption>The valley at the refuge</figcaption></figure>
+      <figure><img src="img/g0.jpg" alt="The north face of the Vignemale from the refuge" loading="lazy"><figcaption>The north face of the Vignemale from the refuge</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>Road from Cauterets to the Pont d'Espagne car park (paid). A chairlift goes towards the Lac de Gaube if you want to save the first climb.</p></div>
+      <div><h3>Season</h3><p>Summer and autumn. In early October the valley was dry and quiet, with cold mornings.</p></div>
+      <div><h3>Water and food</h3><p>A small inn at the Lac de Gaube and meals at the Refuge des Oulettes when it is open. Check the refuge season.</p></div>
+      <div><h3>Good to know</h3><p>The lake is busy on fine days. Above it, the valley is much quieter.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[42.85168,-0.13618,1455,0],[42.85165,-0.13686,1459,66],[42.85144,-0.13756,1462,129],[42.85134,-0.13834,1467,195],[42.85104,-0.13831,1471,259],[42.85069,-0.13826,1477,322],[42.85069,-0.13887,1484,382],[42.85045,-0.13899,1494,438],[42.85025,-0.13917,1506,494],[42.85025,-0.13859,1514,547],[42.85011,-0.13855,1521,602],[42.84996,-0.13846,1531,657],[42.84963,-0.13845,1543,712],[42.84921,-0.13864,1556,765],[42.84888,-0.13871,1567,816],[42.84843,-0.13857,1580,871],[42.84799,-0.13843,1591,923],[42.84754,-0.13836,1598,975],[42.8471,-0.13853,1601,1032],[42.84673,-0.13849,1612,1084],[42.84635,-0.1387,1627,1140],[42.8459,-0.13866,1631,1196],[42.84556,-0.13873,1643,1252],[42.84505,-0.13891,1643,1313],[42.8446,-0.13881,1651,1368],[42.84417,-0.13866,1661,1422],[42.8437,-0.13875,1667,1478],[42.84322,-0.13877,1670,1534],[42.84275,-0.13871,1673,1588],[42.8425,-0.13906,1678,1637],[42.84213,-0.13912,1679,1692],[42.84169,-0.13901,1682,1747],[42.84128,-0.13886,1686,1801],[42.84096,-0.1385,1699,1854],[42.84048,-0.13839,1697,1910],[42.84005,-0.13847,1690,1964],[42.8396,-0.13863,1693,2018],[42.83917,-0.13876,1696,2068],[42.8387,-0.13875,1697,2122],[42.83823,-0.13858,1704,2178],[42.8378,-0.13835,1708,2231],[42.83735,-0.1383,1714,2287],[42.83689,-0.13829,1719,2340],[42.83641,-0.13841,1720,2396],[42.83595,-0.13866,1724,2453],[42.83543,-0.13867,1727,2513],[42.83497,-0.13894,1729,2569],[42.83466,-0.13942,1733,2636],[42.83495,-0.14001,1731,2696],[42.8352,-0.14062,1729,2759],[42.83491,-0.14121,1730,2818],[42.83447,-0.14151,1732,2878],[42.83405,-0.14168,1731,2937],[42.83357,-0.1418,1731,2993],[42.83309,-0.14169,1731,3047],[42.83261,-0.14167,1732,3104],[42.83212,-0.1415,1734,3162],[42.83165,-0.14166,1736,3218],[42.8312,-0.14187,1735,3273],[42.83073,-0.14186,1734,3328],[42.83025,-0.14174,1735,3385],[42.82979,-0.14157,1732,3440],[42.82938,-0.14127,1731,3493],[42.82896,-0.1411,1730,3546],[42.82852,-0.14088,1730,3602],[42.82819,-0.14045,1727,3659],[42.82777,-0.14033,1728,3713],[42.82728,-0.14024,1729,3771],[42.82685,-0.14005,1731,3825],[42.82644,-0.13994,1731,3877],[42.82596,-0.13996,1737,3933],[42.82554,-0.13976,1740,3988],[42.82507,-0.13975,1743,4043],[42.82461,-0.13968,1749,4099],[42.82422,-0.13924,1757,4156],[42.82385,-0.13892,1762,4210],[42.824,-0.13837,1765,4266],[42.8236,-0.13834,1774,4319],[42.82321,-0.13826,1783,4375],[42.82294,-0.13772,1784,4431],[42.8225,-0.13752,1791,4485],[42.82206,-0.13746,1794,4536],[42.8216,-0.13726,1795,4592],[42.82113,-0.13717,1801,4647],[42.82068,-0.13722,1807,4701],[42.82021,-0.1372,1811,4755],[42.81975,-0.13746,1815,4812],[42.81937,-0.13752,1826,4865],[42.81909,-0.1375,1834,4919],[42.81875,-0.13752,1837,4974],[42.81833,-0.13781,1842,5031],[42.81784,-0.13776,1847,5089],[42.81748,-0.13742,1849,5142],[42.81701,-0.13731,1856,5197],[42.81657,-0.13731,1866,5249],[42.8161,-0.13721,1877,5305],[42.8157,-0.13747,1886,5360],[42.81527,-0.13726,1894,5414],[42.81483,-0.13714,1902,5468],[42.81464,-0.13696,1913,5522],[42.81418,-0.13697,1923,5581],[42.81384,-0.13739,1932,5636],[42.81341,-0.13767,1942,5692],[42.81303,-0.13772,1945,5747],[42.8127,-0.13771,1947,5801],[42.81225,-0.13764,1948,5854],[42.81177,-0.13769,1954,5911],[42.81131,-0.13767,1958,5965],[42.8109,-0.13787,1967,6022],[42.81049,-0.13811,1973,6078],[42.81002,-0.13788,1973,6135],[42.80968,-0.13744,1978,6188],[42.80937,-0.137,1980,6244],[42.80901,-0.13653,1986,6300],[42.80857,-0.13657,1988,6358],[42.8085,-0.1369,1986,6417],[42.80801,-0.13671,1987,6474],[42.80752,-0.13654,1987,6534],[42.80704,-0.13655,1988,6593],[42.80652,-0.13649,1990,6657],[42.80611,-0.13684,1995,6715],[42.80587,-0.13741,2001,6771],[42.80545,-0.13765,2009,6828],[42.80507,-0.13735,2019,6883],[42.80461,-0.13744,2028,6936],[42.80415,-0.13736,2039,6990],[42.80369,-0.13758,2043,7045],[42.80328,-0.13785,2047,7097],[42.80282,-0.13791,2052,7152],[42.80247,-0.13838,2052,7208],[42.802,-0.13872,2053,7268],[42.8015,-0.13879,2052,7328],[42.80097,-0.13884,2052,7389],[42.80051,-0.1389,2053,7443],[42.79996,-0.1389,2055,7505],[42.79945,-0.13912,2055,7567],[42.79892,-0.13932,2057,7630],[42.79838,-0.13944,2060,7692],[42.79795,-0.13982,2062,7751],[42.79748,-0.14007,2066,7807],[42.79707,-0.14044,2070,7865],[42.79664,-0.14066,2075,7918],[42.79621,-0.14094,2083,7975],[42.79589,-0.14126,2091,8028],[42.79587,-0.14161,2098,8081],[42.79539,-0.14172,2107,8136],[42.79492,-0.14177,2115,8191],[42.79452,-0.14202,2124,8247],[42.7947,-0.14227,2135,8301],[42.79495,-0.1425,2144,8355],[42.79453,-0.14266,2148,8412],[42.79408,-0.14244,2149,8469],[42.79366,-0.1423,2145,8523],[42.79333,-0.14192,2145,8582],[42.79314,-0.14167,2149,8639],[42.79341,-0.14162,2158,8695],[42.79317,-0.14176,2150,8746],[42.79349,-0.14219,2149,8803],[42.79397,-0.14237,2150,8861],[42.79438,-0.1426,2152,8916],[42.7948,-0.14256,2151,8970],[42.79481,-0.14223,2143,9025],[42.7946,-0.1422,2133,9077],[42.7948,-0.14191,2122,9131],[42.79523,-0.14174,2114,9184],[42.79568,-0.14169,2106,9236],[42.79589,-0.14148,2098,9290],[42.79609,-0.14097,2090,9348],[42.79652,-0.14066,2082,9405],[42.79702,-0.14051,2077,9464],[42.79741,-0.14015,2073,9519],[42.79789,-0.13992,2069,9576],[42.79834,-0.13954,2066,9637],[42.79881,-0.13939,2064,9697],[42.79934,-0.13919,2062,9760],[42.79985,-0.1389,2061,9823],[42.80043,-0.13889,2059,9889],[42.80094,-0.13885,2058,9949],[42.80147,-0.13876,2057,10010],[42.802,-0.13871,2057,10073],[42.80246,-0.13838,2057,10131],[42.80284,-0.13792,2057,10190],[42.80331,-0.13786,2053,10247],[42.80371,-0.13756,2048,10299],[42.80417,-0.13736,2043,10357],[42.80459,-0.13745,2033,10410],[42.80507,-0.13739,2025,10465],[42.80544,-0.13766,2016,10519],[42.80584,-0.13745,2009,10573],[42.80614,-0.13691,2002,10629],[42.80654,-0.13662,1996,10684],[42.80705,-0.13659,1994,10744],[42.80757,-0.13661,1993,10807],[42.80803,-0.13677,1993,10863],[42.80854,-0.13692,1993,10922],[42.80865,-0.13646,1993,10980],[42.80912,-0.13668,1992,11041],[42.80946,-0.13718,1985,11097],[42.80982,-0.13762,1983,11154],[42.81018,-0.13805,1980,11210],[42.81065,-0.13812,1981,11266],[42.81101,-0.13772,1972,11321],[42.81144,-0.13766,1963,11373],[42.81191,-0.1377,1961,11429],[42.81236,-0.13764,1958,11484],[42.8128,-0.13784,1955,11539],[42.81322,-0.13781,1954,11594],[42.8136,-0.13758,1947,11646],[42.81401,-0.13728,1937,11700],[42.81435,-0.137,1929,11755],[42.81456,-0.13718,1915,11810],[42.81501,-0.13722,1906,11864],[42.81545,-0.13744,1899,11919],[42.81586,-0.1374,1890,11972],[42.81637,-0.13738,1878,12038],[42.81682,-0.13729,1868,12091],[42.81729,-0.13742,1859,12146],[42.81767,-0.13773,1854,12202],[42.81812,-0.13789,1852,12259],[42.81857,-0.13768,1847,12317],[42.81898,-0.13736,1843,12373],[42.8192,-0.13724,1841,12429],[42.81951,-0.13762,1831,12484],[42.81996,-0.13738,1822,12540],[42.8204,-0.13726,1820,12595],[42.82087,-0.13719,1814,12648],[42.82136,-0.1372,1807,12705],[42.82183,-0.13742,1802,12762],[42.82234,-0.13751,1800,12819],[42.82282,-0.13766,1794,12876],[42.82314,-0.13816,1790,12935],[42.82351,-0.13839,1782,12990],[42.82396,-0.1383,1773,13043],[42.82389,-0.13871,1766,13101],[42.82397,-0.13901,1767,13159],[42.82434,-0.13942,1760,13214],[42.82474,-0.13971,1753,13268],[42.82521,-0.13981,1746,13322],[42.8257,-0.13989,1744,13380],[42.82617,-0.13999,1739,13438],[42.82664,-0.14,1735,13494],[42.82709,-0.14011,1734,13550],[42.82757,-0.14028,1732,13608],[42.82806,-0.14045,1731,13667],[42.82839,-0.14072,1731,13721],[42.82879,-0.14109,1733,13777],[42.82923,-0.1413,1733,13831],[42.82965,-0.1415,1734,13885],[42.8301,-0.14169,1734,13937],[42.83056,-0.14185,1736,13992],[42.83102,-0.14187,1735,14043],[42.83149,-0.14174,1736,14098],[42.83195,-0.14153,1736,14153],[42.83242,-0.14166,1733,14207],[42.83293,-0.14169,1731,14266],[42.83342,-0.14179,1731,14323],[42.83392,-0.14177,1732,14382],[42.83439,-0.14159,1733,14438],[42.83488,-0.14129,1733,14500],[42.83518,-0.1407,1731,14560],[42.83501,-0.14008,1731,14624],[42.83479,-0.13947,1733,14684],[42.83509,-0.13888,1729,14747],[42.8356,-0.13867,1728,14807],[42.83611,-0.13863,1725,14865],[42.83657,-0.13838,1721,14924],[42.83708,-0.13832,1718,14983],[42.83758,-0.13827,1714,15042],[42.83804,-0.13847,1708,15097],[42.83845,-0.13875,1704,15150],[42.83892,-0.13884,1699,15205],[42.83939,-0.1387,1700,15265],[42.83985,-0.13863,1695,15318],[42.84033,-0.13841,1698,15378],[42.84085,-0.13845,1705,15438],[42.84117,-0.1388,1696,15493],[42.8416,-0.13896,1689,15548],[42.84202,-0.13921,1687,15603],[42.84244,-0.13916,1685,15657],[42.8427,-0.13874,1683,15716],[42.84317,-0.13877,1677,15771],[42.84365,-0.13877,1675,15828],[42.84409,-0.13872,1669,15882],[42.84453,-0.1388,1662,15937],[42.84501,-0.13896,1653,15997],[42.84552,-0.13881,1651,16055],[42.84588,-0.13859,1645,16114],[42.84624,-0.13869,1639,16170],[42.84665,-0.13853,1629,16227],[42.84704,-0.13854,1615,16281],[42.84748,-0.13837,1611,16340],[42.84795,-0.13846,1607,16395],[42.84837,-0.13856,1596,16448],[42.8488,-0.1387,1585,16502],[42.84917,-0.13868,1572,16554],[42.84956,-0.13849,1562,16607],[42.84993,-0.13842,1548,16661],[42.8501,-0.13865,1538,16718],[42.85024,-0.13846,1530,16772],[42.85019,-0.1391,1524,16827],[42.85046,-0.13881,1513,16880],[42.8506,-0.13877,1503,16934],[42.85076,-0.13837,1493,16999],[42.85102,-0.13825,1486,17054],[42.85133,-0.13834,1481,17113],[42.85139,-0.13768,1476,17169],[42.85159,-0.13707,1472,17224],[42.85168,-0.13645,1468,17279],[42.85171,-0.13624,1467,17297]];window.__T=T;const END_LABEL='';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  if(map.dataset.lf)return;
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Pont d'Espagne</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Refuge des Oulettes, 2151 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+if(window.L){
+const T=window.__T,el=document.getElementById('map'),prof=document.getElementById('prof');
+el.dataset.lf=1;el.innerHTML='';el.classList.add('lf');el.removeAttribute('role');el.setAttribute('aria-label','Topographic map of the route');
+const m=L.map(el,{scrollWheelZoom:false});m.attributionControl.setPrefix(false);
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+m.on('focus click',()=>m.scrollWheelZoom.enable());m.on('blur mouseout',()=>m.scrollWheelZoom.disable());
+const pts=T.map(p=>[p[0],p[1]]);
+L.polyline(pts,{color:'#fff',weight:7,opacity:.9}).addTo(m);
+const line=L.polyline(pts,{color:'#ff5b3e',weight:4}).addTo(m);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]),last=T[T.length-1];
+L.circleMarker(pts[0],{radius:7,color:'#16191d',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip("Pont d'Espagne",{permanent:true,direction:'left',className:'lbl',offset:[-8,0]});
+const END_LABEL="";
+if(END_LABEL)L.circleMarker([last[0],last[1]],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1}).addTo(m).bindTooltip(END_LABEL,{permanent:true,direction:'right',className:'lbl',offset:[8,0]});
+L.circleMarker([hi[0],hi[1]],{radius:8,color:'#fff',weight:3,fillColor:'#ff5b3e',fillOpacity:1}).addTo(m).bindTooltip("Refuge des Oulettes, 2151 m",{permanent:true,direction:'top',className:'lbl',offset:[0,-8]});
+m.fitBounds(line.getBounds(),{padding:[40,40]});
+new ResizeObserver(()=>m.invalidateSize()).observe(el);
+const dot=L.circleMarker(pts[0],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1});
+const D=last[3];
+prof.addEventListener('pointermove',e=>{const r=prof.getBoundingClientRect(),d=Math.max(0,Math.min(1,(e.clientX-r.left-48)/(r.width-64)))*D;
+  let b=T[0];for(const p of T){if(Math.abs(p[3]-d)<Math.abs(b[3]-d))b=p}dot.setLatLng([b[0],b[1]]).addTo(m)});
+prof.addEventListener('pointerleave',()=>dot.remove());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brèche de Roland, attempt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map:not(.lf) svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+.map.lf{aspect-ratio:1/1;overflow:hidden;z-index:0}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-container{font:14px/1.4 Barlow,sans-serif}
+.leaflet-tooltip.lbl{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px "Barlow Condensed",sans-serif;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.prof{cursor:crosshair}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Route</a></li><li><a href="../../#map">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Hautes-Pyrénées, France · 13 October 2025</p>
+    <h1>Brèche de Roland, attempt</h1>
+    <p>From the Col des Tentes towards the Brèche de Roland, the great gap in the wall between France and Spain. We turned back above the Refuge des Sarradets, about 150 m below the Brèche.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T3</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">11.0 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 480 m</div><div class="lab">Ascent (↓ 480 m)</div></div>
+    <div><div class="num">2658 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">4 h 55</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Out &amp; back</div><div class="lab">Start and finish at the Col des Tentes</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Towards the Brèche de Roland</h2>
+      <div class="prose">
+        <p>We left the Col des Tentes, above Gavarnie, in the cold before sunrise. The first light came up over the Spanish side as we walked towards the Port de Boucharo.</p>
+        <p>From there the path crosses under the Taillon, over rock, scree and polished slabs, and climbs to the Refuge des Sarradets. Above it the wall of the Brèche de Roland rises straight up, with the gap cut through it.</p>
+        <p>We went on a little above the refuge, to about 2660 m. The last slope up to the Brèche still held old snow and ice, and we turned back about 150 m below it. We walked back the same way in full sun, with the cirque behind us.</p>
+      </div>
+    </div>
+    <div>
+      <div class="video"><img src="img/video.jpg" alt="The cirque below the Brèche de Roland on the way back"></div>
+      <p class="lab" style="margin-top:8px">The cirque below the Brèche, on the way back.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 480 m of climbing to the refuge and a bit above. A clear mountain path, with scree, slabs and a few steeper rocky steps: T3. The last slope to the Brèche often holds hard snow or ice from autumn to early summer; check conditions at the refuge.</p>
+        </div>
+        <a class="dl" href="2025-10-13_Breche-de-Roland-attempt.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for France: <a href="https://www.geoportail.gouv.fr">IGN Géoportail</a>), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Dawn above the Col des Tentes" loading="lazy"><figcaption>Dawn above the Col des Tentes</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="First light over the Spanish side" loading="lazy"><figcaption>First light over the Spanish side</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Rock and clouds on the way up" loading="lazy"><figcaption>Rock and clouds on the way up</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="A signpost on the way" loading="lazy"><figcaption>A signpost on the way</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="Polished slabs and the first snow" loading="lazy"><figcaption>Polished slabs and the first snow</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="The wall of the Brèche de Roland" loading="lazy"><figcaption>The wall of the Brèche de Roland</figcaption></figure>
+      <figure><img src="img/g7.jpg" alt="Below the Brèche" loading="lazy"><figcaption>Below the Brèche</figcaption></figure>
+      <figure><img src="img/g8.jpg" alt="The cirque on the way back" loading="lazy"><figcaption>The cirque on the way back</figcaption></figure>
+      <figure><img src="img/g9.jpg" alt="The path back to the Col des Tentes" loading="lazy"><figcaption>The path back to the Col des Tentes</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>Road from Gavarnie to the Col des Tentes, where the road ends for cars. Check that it is open outside summer.</p></div>
+      <div><h3>Season</h3><p>Usually July to October. The slope below the Brèche can hold snow and ice for much of the year.</p></div>
+      <div><h3>Water and food</h3><p>The Refuge des Sarradets serves food in its season. Nothing else on the way.</p></div>
+      <div><h3>Good to know</h3><p>The wall is a border: on the other side is the Ordesa national park in Spain.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[42.7132,-0.05124,2209,0],[42.71303,-0.05167,2210,41],[42.7129,-0.05215,2210,82],[42.71281,-0.05262,2210,122],[42.71274,-0.05308,2209,161],[42.71228,-0.05468,2207,302],[42.71219,-0.05518,2208,344],[42.71206,-0.05567,2208,387],[42.71185,-0.0561,2207,429],[42.71157,-0.05646,2207,472],[42.71127,-0.05666,2207,511],[42.71097,-0.05695,2208,552],[42.71067,-0.05727,2208,594],[42.71042,-0.05765,2208,636],[42.71019,-0.05806,2208,678],[42.70998,-0.05846,2207,718],[42.7097,-0.05875,2208,757],[42.7094,-0.05901,2209,798],[42.70911,-0.05925,2209,837],[42.70886,-0.05952,2210,874],[42.7086,-0.05982,2212,912],[42.70831,-0.06007,2215,951],[42.70803,-0.06033,2218,990],[42.70781,-0.06062,2221,1024],[42.70753,-0.06088,2225,1062],[42.70732,-0.06122,2228,1099],[42.70716,-0.06159,2231,1134],[42.70701,-0.06195,2234,1169],[42.70676,-0.0622,2236,1205],[42.7065,-0.06242,2240,1239],[42.70624,-0.06263,2243,1272],[42.70599,-0.06282,2246,1305],[42.70572,-0.06296,2249,1338],[42.70545,-0.06312,2252,1372],[42.70517,-0.06326,2255,1405],[42.70488,-0.06337,2258,1439],[42.70459,-0.06349,2261,1473],[42.70434,-0.06357,2264,1507],[42.70418,-0.0636,2265,1542],[42.70397,-0.06392,2268,1578],[42.70392,-0.06429,2271,1610],[42.70375,-0.06417,2273,1643],[42.70362,-0.06373,2278,1690],[42.70352,-0.06336,2284,1723],[42.70348,-0.06296,2290,1757],[42.70349,-0.06258,2297,1790],[42.70346,-0.06219,2303,1823],[42.70332,-0.06187,2305,1855],[42.70326,-0.06149,2311,1888],[42.70322,-0.0611,2315,1920],[42.70322,-0.06078,2317,1950],[42.70315,-0.06041,2319,1981],[42.70316,-0.06004,2322,2012],[42.70306,-0.05965,2322,2045],[42.70297,-0.05926,2320,2079],[42.70295,-0.05882,2318,2116],[42.7028,-0.05847,2317,2152],[42.70279,-0.05803,2317,2189],[42.70272,-0.05762,2314,2223],[42.70268,-0.05722,2312,2258],[42.70261,-0.05687,2313,2289],[42.70255,-0.05649,2312,2324],[42.70245,-0.05611,2311,2360],[42.70225,-0.05576,2311,2397],[42.70224,-0.05539,2311,2430],[42.70226,-0.05498,2310,2464],[42.70217,-0.05459,2310,2498],[42.7023,-0.05423,2310,2532],[42.70244,-0.05383,2311,2569],[42.70242,-0.05344,2312,2603],[42.70235,-0.05306,2311,2637],[42.70241,-0.05265,2309,2672],[42.70242,-0.05218,2310,2711],[42.70243,-0.05175,2312,2747],[42.70226,-0.05141,2315,2781],[42.70221,-0.05101,2319,2816],[42.70226,-0.05066,2319,2848],[42.70216,-0.05031,2323,2880],[42.7021,-0.04997,2327,2910],[42.7021,-0.04959,2333,2942],[42.70202,-0.04926,2341,2974],[42.70197,-0.04889,2350,3012],[42.70201,-0.04858,2349,3044],[42.70205,-0.04821,2348,3081],[42.70207,-0.04781,2351,3114],[42.70186,-0.04762,2354,3151],[42.70172,-0.04728,2355,3184],[42.70157,-0.04693,2360,3218],[42.70148,-0.04657,2364,3250],[42.70142,-0.04616,2368,3284],[42.70148,-0.0458,2370,3315],[42.70136,-0.04556,2372,3346],[42.70133,-0.04524,2374,3377],[42.70133,-0.04486,2377,3408],[42.7013,-0.04449,2380,3440],[42.70121,-0.04411,2381,3474],[42.70107,-0.04371,2381,3510],[42.70102,-0.04331,2380,3544],[42.70092,-0.04295,2381,3576],[42.70081,-0.0426,2378,3607],[42.70071,-0.04223,2377,3640],[42.70068,-0.04187,2378,3671],[42.70071,-0.04149,2378,3704],[42.70079,-0.04109,2378,3739],[42.70081,-0.0407,2378,3771],[42.70081,-0.04033,2379,3802],[42.70073,-0.03997,2382,3833],[42.70064,-0.0396,2382,3865],[42.70058,-0.03922,2384,3898],[42.70057,-0.03885,2388,3931],[42.70054,-0.03849,2396,3962],[42.70049,-0.03813,2406,3993],[42.70027,-0.03805,2413,4024],[42.70006,-0.03785,2421,4055],[42.70004,-0.03821,2428,4087],[42.69983,-0.03798,2435,4121],[42.69959,-0.03779,2440,4152],[42.69943,-0.03751,2445,4183],[42.69939,-0.03713,2453,4218],[42.69936,-0.03678,2458,4248],[42.69923,-0.03657,2471,4281],[42.69902,-0.03655,2481,4314],[42.69898,-0.03619,2496,4346],[42.69875,-0.03605,2512,4379],[42.69865,-0.03591,2519,4411],[42.69843,-0.036,2525,4442],[42.69832,-0.03581,2534,4474],[42.69804,-0.03583,2538,4507],[42.69786,-0.03584,2543,4539],[42.6977,-0.03571,2549,4570],[42.69748,-0.03553,2558,4601],[42.69752,-0.0352,2570,4634],[42.69774,-0.03518,2577,4665],[42.69764,-0.03489,2584,4698],[42.69735,-0.03484,2586,4733],[42.69709,-0.03475,2588,4764],[42.69686,-0.03458,2587,4796],[42.69674,-0.03427,2583,4826],[42.69662,-0.03385,2575,4864],[42.69639,-0.03365,2578,4895],[42.69614,-0.03352,2582,4926],[42.69588,-0.03343,2586,4957],[42.69617,-0.03383,2598,5023],[42.69604,-0.03408,2609,5057],[42.69618,-0.03426,2616,5089],[42.69613,-0.03407,2607,5122],[42.696,-0.03369,2595,5158],[42.69599,-0.0334,2588,5188],[42.69578,-0.0335,2589,5235],[42.69561,-0.03358,2593,5268],[42.69535,-0.03346,2597,5300],[42.69509,-0.03347,2604,5330],[42.69482,-0.03359,2620,5363],[42.69461,-0.03381,2629,5398],[42.69438,-0.03399,2638,5428],[42.69428,-0.03399,2642,5462],[42.69416,-0.03419,2649,5494],[42.69416,-0.03421,2648,5532],[42.69445,-0.0339,2634,5573],[42.69469,-0.03372,2626,5604],[42.69496,-0.03352,2609,5640],[42.69523,-0.03344,2599,5671],[42.69551,-0.03352,2591,5704],[42.69574,-0.03365,2587,5735],[42.69597,-0.0334,2585,5769],[42.69582,-0.03334,2588,5817],[42.69606,-0.03349,2586,5850],[42.69631,-0.03365,2583,5882],[42.69658,-0.03384,2580,5916],[42.6967,-0.03417,2582,5949],[42.69682,-0.03451,2589,5982],[42.69704,-0.03474,2591,6015],[42.69729,-0.03486,2590,6048],[42.69758,-0.03493,2589,6082],[42.69775,-0.03513,2583,6115],[42.69754,-0.03519,2576,6147],[42.69745,-0.03534,2568,6178],[42.69757,-0.03562,2559,6209],[42.69775,-0.03588,2552,6241],[42.69795,-0.03592,2545,6272],[42.6982,-0.03582,2540,6304],[42.69848,-0.0358,2535,6336],[42.69845,-0.03603,2528,6368],[42.69871,-0.03593,2521,6400],[42.6988,-0.03603,2513,6433],[42.69896,-0.03615,2501,6462],[42.69902,-0.03647,2488,6494],[42.69912,-0.03652,2480,6524],[42.6992,-0.03669,2470,6556],[42.69934,-0.03686,2460,6588],[42.69941,-0.03721,2453,6622],[42.69946,-0.03762,2447,6658],[42.69968,-0.03785,2440,6690],[42.6999,-0.03807,2436,6721],[42.70004,-0.0381,2430,6751],[42.70013,-0.03789,2421,6785],[42.70035,-0.03812,2416,6817],[42.70051,-0.03824,2408,6850],[42.70053,-0.03861,2399,6881],[42.70054,-0.03897,2390,6912],[42.70058,-0.03937,2387,6946],[42.70067,-0.03975,2386,6979],[42.70074,-0.04013,2385,7012],[42.70081,-0.0405,2381,7044],[42.7008,-0.0409,2381,7077],[42.70074,-0.04126,2382,7107],[42.70065,-0.04164,2381,7141],[42.7007,-0.04206,2381,7176],[42.70073,-0.04245,2381,7208],[42.70086,-0.04279,2382,7241],[42.70095,-0.04315,2383,7273],[42.70102,-0.0435,2383,7303],[42.70113,-0.04387,2383,7336],[42.70125,-0.04427,2383,7372],[42.70133,-0.04467,2380,7407],[42.70131,-0.04506,2378,7439],[42.70136,-0.04545,2375,7472],[42.70135,-0.04582,2377,7503],[42.7014,-0.04608,2372,7536],[42.70146,-0.04647,2369,7569],[42.70153,-0.04685,2364,7602],[42.70166,-0.04722,2361,7637],[42.70182,-0.04754,2358,7669],[42.70207,-0.04771,2355,7702],[42.70205,-0.0481,2351,7735],[42.70194,-0.0485,2350,7771],[42.70196,-0.04876,2354,7804],[42.70191,-0.04913,2350,7835],[42.70202,-0.04946,2341,7868],[42.70208,-0.04977,2335,7900],[42.70213,-0.05014,2328,7933],[42.70219,-0.0505,2325,7964],[42.70221,-0.05092,2322,8003],[42.70225,-0.0513,2320,8036],[42.70233,-0.05165,2318,8066],[42.70244,-0.05201,2315,8102],[42.70241,-0.05246,2313,8139],[42.70238,-0.05289,2313,8175],[42.70235,-0.05327,2315,8208],[42.70246,-0.05363,2315,8241],[42.70237,-0.05403,2315,8276],[42.70225,-0.05445,2314,8313],[42.70223,-0.0548,2314,8347],[42.70227,-0.05521,2314,8381],[42.7022,-0.05561,2315,8415],[42.70235,-0.05599,2315,8452],[42.70254,-0.05629,2314,8486],[42.70253,-0.05671,2316,8521],[42.70264,-0.05709,2317,8557],[42.70266,-0.05746,2316,8588],[42.70275,-0.05785,2318,8622],[42.70279,-0.05827,2320,8658],[42.70283,-0.0587,2321,8695],[42.70294,-0.05907,2323,8731],[42.70303,-0.05947,2324,8767],[42.70312,-0.05991,2324,8805],[42.70315,-0.06032,2324,8839],[42.7032,-0.06074,2321,8875],[42.70321,-0.06114,2319,8909],[42.70325,-0.06153,2315,8943],[42.70335,-0.06189,2310,8976],[42.70346,-0.06225,2306,9009],[42.70348,-0.06265,2302,9042],[42.70348,-0.06302,2296,9074],[42.70352,-0.0634,2290,9106],[42.70362,-0.06376,2284,9139],[42.70367,-0.06418,2277,9174],[42.70378,-0.06448,2274,9207],[42.7039,-0.06475,2272,9245],[42.70392,-0.0643,2274,9282],[42.70398,-0.06385,2271,9320],[42.7042,-0.06356,2269,9357],[42.70454,-0.06353,2265,9396],[42.70488,-0.06339,2262,9436],[42.7052,-0.06327,2259,9474],[42.70553,-0.06314,2256,9512],[42.70584,-0.06296,2252,9550],[42.70612,-0.06275,2249,9586],[42.70641,-0.06254,2246,9623],[42.70668,-0.0623,2243,9660],[42.70697,-0.06205,2239,9698],[42.70717,-0.06167,2237,9737],[42.70731,-0.06124,2233,9776],[42.70753,-0.06089,2231,9814],[42.70779,-0.06061,2228,9852],[42.70804,-0.06033,2224,9889],[42.70832,-0.06005,2220,9928],[42.70861,-0.0598,2217,9967],[42.7089,-0.05949,2214,10007],[42.70917,-0.05925,2213,10045],[42.70944,-0.05897,2212,10083],[42.70976,-0.05871,2212,10124],[42.71003,-0.05835,2212,10167],[42.71025,-0.05795,2212,10208],[42.71047,-0.05756,2212,10248],[42.7107,-0.05722,2212,10286],[42.71097,-0.05693,2212,10325],[42.71127,-0.05666,2212,10365],[42.71159,-0.05643,2211,10406],[42.71184,-0.05608,2211,10446],[42.71206,-0.05567,2212,10487],[42.71218,-0.05522,2212,10527],[42.71227,-0.05473,2212,10569],[42.71237,-0.05425,2212,10609],[42.71247,-0.05381,2212,10648],[42.71265,-0.05336,2212,10689],[42.71274,-0.05287,2212,10730],[42.71281,-0.05239,2213,10770],[42.71292,-0.05192,2213,10811],[42.71309,-0.05151,2213,10850],[42.7133,-0.05112,2212,10889],[42.71353,-0.0512,2213,10925],[42.71382,-0.05092,2213,10965],[42.71392,-0.05087,2212,10978]];window.__T=T;const END_LABEL='';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  if(map.dataset.lf)return;
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Col des Tentes</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Turned back, 2658 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+if(window.L){
+const T=window.__T,el=document.getElementById('map'),prof=document.getElementById('prof');
+el.dataset.lf=1;el.innerHTML='';el.classList.add('lf');el.removeAttribute('role');el.setAttribute('aria-label','Topographic map of the route');
+const m=L.map(el,{scrollWheelZoom:false});m.attributionControl.setPrefix(false);
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+m.on('focus click',()=>m.scrollWheelZoom.enable());m.on('blur mouseout',()=>m.scrollWheelZoom.disable());
+const pts=T.map(p=>[p[0],p[1]]);
+L.polyline(pts,{color:'#fff',weight:7,opacity:.9}).addTo(m);
+const line=L.polyline(pts,{color:'#ff5b3e',weight:4}).addTo(m);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]),last=T[T.length-1];
+L.circleMarker(pts[0],{radius:7,color:'#16191d',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip("Col des Tentes",{permanent:true,direction:'left',className:'lbl',offset:[-8,0]});
+const END_LABEL="";
+if(END_LABEL)L.circleMarker([last[0],last[1]],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1}).addTo(m).bindTooltip(END_LABEL,{permanent:true,direction:'right',className:'lbl',offset:[8,0]});
+L.circleMarker([hi[0],hi[1]],{radius:8,color:'#fff',weight:3,fillColor:'#ff5b3e',fillOpacity:1}).addTo(m).bindTooltip("Turned back, 2658 m",{permanent:true,direction:'top',className:'lbl',offset:[0,-8]});
+m.fitBounds(line.getBounds(),{padding:[40,40]});
+new ResizeObserver(()=>m.invalidateSize()).observe(el);
+const dot=L.circleMarker(pts[0],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1});
+const D=last[3];
+prof.addEventListener('pointermove',e=>{const r=prof.getBoundingClientRect(),d=Math.max(0,Math.min(1,(e.clientX-r.left-48)/(r.width-64)))*D;
+  let b=T[0];for(const p of T){if(Math.abs(p[3]-d)<Math.abs(b[3]-d))b=p}dot.setLatLng([b[0],b[1]]).addTo(m)});
+prof.addEventListener('pointerleave',()=>dot.remove());
+}
+</script>
+</body>
+</html>
