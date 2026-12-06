@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cirque de Gavarnie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Pyrenees, France · 12 October 2025</p>
+    <h1>Cirque de Gavarnie</h1>
+    <p>An easy out-and-back from the village of Gavarnie into one of the great amphitheatres of the Pyrenees, timed for first light on the walls.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T2</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">10.2 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 410 m</div><div class="lab">Ascent (↓ 410 m)</div></div>
+    <div><div class="num">1750 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">3 h 24</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Out &amp; back</div><div class="lab">Start and finish in Gavarnie</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Into the cirque at sunrise</h2>
+            <div class="prose">
+        <p>We left Gavarnie at 7:40 in the half-dark, following the wide track along the Gave de Gavarnie. Mist sat low in the forest while the first sun caught the tops of the cirque.</p>
+        <p>The path climbs gently through larch and beech in full autumn colour, past the Hôtellerie du Cirque, and out onto the boulder fields beneath the walls. From there the Grande Cascade, one of the tallest waterfalls in Europe, drops straight down the left-hand side.</p>
+        <p>We turned around at about 1750 m, at the foot of the walls, and walked back the same way in full sun. Back in the village just after 11.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.youtube.com/@alpinahikes" aria-label="Watch the full hike on YouTube">
+        <img src="img/video.jpg" alt="Video thumbnail: the Cirque de Gavarnie walls">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The full hike in 4 minutes on YouTube.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>A steady, gentle climb of 380 m over 5 km on a wide, well-marked path, then the same way back. No exposure and no technical sections, so it's a good hike for families and for an early start.</p>
+        </div>
+        <a class="dl" href="2025-10-12_Cirque-de-Gavarnie.gpx" download>Download the GPX</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Mist in the valley at first light" loading="lazy"><figcaption>Mist in the valley at first light</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="Autumn colours below the walls" loading="lazy"><figcaption>Autumn colours below the walls</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Alpenglow on the peaks" loading="lazy"><figcaption>Alpenglow on the peaks</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="The tiered walls of the cirque" loading="lazy"><figcaption>The tiered walls of the cirque</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="Boulder field and the Grande Cascade" loading="lazy"><figcaption>Boulders and the Grande Cascade</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="A hiker below the waterfall" loading="lazy"><figcaption>At the foot of the waterfall</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+        <div class="info">
+      <div><h3>Getting there</h3><p>Park in Gavarnie village (paid in season). The walk starts from the main street.</p></div>
+      <div><h3>Season</h3><p>Usually snow-free from May to November. Mid-October brought autumn colours and a cold, clear start.</p></div>
+      <div><h3>Water and food</h3><p>Cafés in Gavarnie and the Hôtellerie du Cirque on the way, depending on the season.</p></div>
+      <div><h3>Good to know</h3><p>Stay off the boulder fields under the waterfall when there's ice or rockfall risk.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[42.73064,-0.00884,1378,0],[42.73024,-0.00861,1380,50],[42.72982,-0.00835,1380,102],[42.72935,-0.00818,1384,157],[42.72909,-0.00814,1386,192],[42.72873,-0.00804,1386,233],[42.72826,-0.008,1384,287],[42.72779,-0.00788,1382,340],[42.72757,-0.00788,1383,376],[42.72711,-0.0077,1382,429],[42.72662,-0.0076,1384,486],[42.72615,-0.00764,1385,538],[42.72573,-0.00781,1385,587],[42.72527,-0.00807,1387,643],[42.72483,-0.00835,1390,697],[42.72448,-0.00847,1389,738],[42.72406,-0.00842,1390,787],[42.72365,-0.00812,1393,839],[42.72359,-0.00808,1392,847],[42.72308,-0.00798,1393,904],[42.7226,-0.00789,1395,960],[42.72212,-0.00808,1396,1016],[42.72187,-0.00817,1398,1048],[42.72179,-0.008,1397,1065],[42.72157,-0.0084,1395,1107],[42.72134,-0.00874,1398,1146],[42.72095,-0.00862,1402,1190],[42.7206,-0.00856,1409,1231],[42.72029,-0.00833,1416,1271],[42.72007,-0.00794,1422,1314],[42.71967,-0.00767,1423,1366],[42.71926,-0.00751,1429,1415],[42.71881,-0.00766,1430,1470],[42.71835,-0.00764,1433,1522],[42.71797,-0.00749,1436,1568],[42.71793,-0.00748,1436,1573],[42.71793,-0.00748,1436,1573],[42.71762,-0.0072,1431,1618],[42.71715,-0.00709,1427,1672],[42.71668,-0.00717,1425,1726],[42.71658,-0.00721,1425,1739],[42.71658,-0.00721,1425,1739],[42.71643,-0.00726,1425,1757],[42.71641,-0.00727,1425,1759],[42.71641,-0.00727,1425,1759],[42.71641,-0.00727,1426,1759],[42.71605,-0.00734,1426,1800],[42.71557,-0.0074,1428,1853],[42.71506,-0.00747,1429,1911],[42.71463,-0.00771,1431,1965],[42.71415,-0.00777,1434,2019],[42.71368,-0.00783,1433,2073],[42.71317,-0.00779,1433,2129],[42.71267,-0.00776,1435,2186],[42.71217,-0.00788,1436,2242],[42.71169,-0.00804,1439,2297],[42.7112,-0.00816,1443,2353],[42.71075,-0.00819,1447,2404],[42.71029,-0.00806,1449,2457],[42.70986,-0.00818,1449,2507],[42.70986,-0.00818,1449,2507],[42.70959,-0.00835,1452,2541],[42.70913,-0.00842,1460,2594],[42.70869,-0.0084,1468,2644],[42.70845,-0.00886,1474,2693],[42.70825,-0.00936,1481,2740],[42.70803,-0.00983,1487,2787],[42.70778,-0.01027,1494,2834],[42.70767,-0.01053,1497,2859],[42.70767,-0.01053,1497,2859],[42.7075,-0.01064,1500,2880],[42.7072,-0.01089,1507,2922],[42.70688,-0.01084,1514,2964],[42.70656,-0.01082,1519,3000],[42.70657,-0.01039,1524,3041],[42.70668,-0.00995,1529,3080],[42.70666,-0.00988,1530,3087],[42.70666,-0.00988,1530,3087],[42.70666,-0.00988,1530,3087],[42.70666,-0.00988,1530,3087],[42.70635,-0.00982,1534,3123],[42.70598,-0.00994,1541,3167],[42.70559,-0.00984,1546,3211],[42.70558,-0.00992,1546,3223],[42.70558,-0.00992,1547,3223],[42.70551,-0.00945,1551,3266],[42.7055,-0.00905,1554,3300],[42.70533,-0.00866,1555,3338],[42.70492,-0.00865,1560,3388],[42.70457,-0.00866,1566,3430],[42.70435,-0.00848,1570,3466],[42.7041,-0.00803,1572,3514],[42.70383,-0.00783,1571,3549],[42.70352,-0.00748,1576,3595],[42.70324,-0.00718,1583,3637],[42.70289,-0.00699,1588,3681],[42.70275,-0.00694,1591,3697],[42.70262,-0.0066,1592,3733],[42.7023,-0.00662,1595,3770],[42.70199,-0.00658,1599,3806],[42.70199,-0.00658,1599,3806],[42.70199,-0.00658,1599,3806],[42.70199,-0.00658,1599,3806],[42.70194,-0.00624,1597,3838],[42.70186,-0.00575,1602,3882],[42.70181,-0.00544,1606,3912],[42.70168,-0.00547,1605,3927],[42.70156,-0.0057,1605,3959],[42.70131,-0.00591,1610,3995],[42.70103,-0.0062,1609,4035],[42.70089,-0.00644,1610,4061],[42.70089,-0.00644,1610,4061],[42.70089,-0.00644,1609,4061],[42.70089,-0.00644,1609,4061],[42.70062,-0.00639,1612,4092],[42.70024,-0.00643,1616,4138],[42.69996,-0.0066,1622,4175],[42.69978,-0.0068,1628,4205],[42.69942,-0.00682,1635,4245],[42.69906,-0.00688,1640,4287],[42.69881,-0.00662,1646,4324],[42.69859,-0.0066,1650,4347],[42.6985,-0.00669,1650,4361],[42.69808,-0.00684,1655,4410],[42.69775,-0.00682,1660,4449],[42.6975,-0.0067,1667,4481],[42.6973,-0.00668,1671,4504],[42.69703,-0.00688,1678,4543],[42.69681,-0.00683,1685,4569],[42.69678,-0.00682,1686,4572],[42.6966,-0.00683,1691,4594],[42.69638,-0.0069,1699,4619],[42.69617,-0.00695,1707,4643],[42.69597,-0.00706,1714,4668],[42.69583,-0.00706,1717,4684],[42.6956,-0.00709,1725,4710],[42.69553,-0.00709,1728,4719],[42.69542,-0.00701,1731,4733],[42.69519,-0.00702,1738,4760],[42.69516,-0.00698,1740,4766],[42.69508,-0.00691,1746,4778],[42.69503,-0.00683,1750,4788],[42.69485,-0.00654,1757,4820],[42.69485,-0.00651,1759,4825],[42.69485,-0.00651,1759,4825],[42.69485,-0.00651,1759,4825],[42.69477,-0.00658,1756,4836],[42.69475,-0.00684,1750,4861],[42.69471,-0.00692,1748,4871],[42.69466,-0.00698,1748,4879],[42.69466,-0.00698,1748,4879],[42.69466,-0.00698,1747,4879],[42.69463,-0.00705,1749,4887],[42.69463,-0.00705,1749,4887],[42.69463,-0.00705,1749,4887],[42.69463,-0.00705,1748,4887],[42.69467,-0.00703,1748,4900],[42.69461,-0.007,1749,4907],[42.69461,-0.007,1750,4907],[42.69463,-0.00703,1750,4910],[42.69465,-0.00706,1750,4914],[42.69463,-0.00699,1750,4921],[42.69461,-0.00698,1751,4924],[42.69461,-0.00698,1751,4924],[42.69462,-0.00698,1750,4929],[42.69462,-0.00698,1751,4929],[42.69462,-0.00695,1752,4932],[42.69462,-0.00695,1751,4932],[42.69462,-0.00695,1751,4932],[42.69461,-0.00698,1751,4934],[42.69468,-0.00706,1749,4946],[42.69468,-0.00706,1749,4946],[42.69463,-0.00707,1751,4952],[42.69463,-0.00707,1751,4952],[42.69463,-0.00707,1752,4952],[42.69462,-0.00707,1752,4961],[42.69456,-0.00753,1751,5000],[42.69441,-0.00804,1751,5046],[42.69434,-0.00821,1748,5067],[42.69451,-0.00831,1743,5088],[42.6948,-0.00836,1737,5121],[42.69496,-0.00842,1731,5139],[42.69514,-0.00854,1725,5162],[42.69542,-0.00868,1717,5195],[42.69548,-0.00886,1711,5215],[42.69555,-0.00908,1711,5240],[42.6957,-0.00922,1706,5261],[42.69588,-0.00945,1705,5290],[42.6962,-0.00965,1699,5331],[42.69625,-0.00968,1698,5336],[42.69625,-0.00968,1698,5336],[42.69653,-0.00983,1691,5371],[42.69679,-0.01005,1684,5406],[42.69703,-0.01023,1677,5439],[42.69717,-0.01036,1672,5459],[42.69731,-0.01052,1670,5483],[42.69752,-0.01061,1670,5508],[42.69781,-0.01051,1664,5546],[42.69812,-0.01053,1660,5584],[42.69834,-0.01032,1656,5617],[42.69857,-0.01027,1653,5645],[42.69872,-0.01021,1652,5662],[42.69906,-0.00993,1650,5707],[42.69932,-0.0097,1644,5745],[42.69959,-0.0095,1640,5781],[42.69976,-0.00924,1637,5809],[42.70013,-0.00893,1634,5860],[42.70044,-0.00861,1629,5905],[42.7005,-0.00824,1625,5940],[42.70036,-0.00832,1626,5969],[42.70024,-0.00813,1621,5992],[42.70013,-0.0079,1622,6022],[42.70023,-0.00757,1619,6056],[42.70026,-0.0074,1618,6071],[42.70026,-0.0074,1619,6071],[42.70026,-0.0074,1619,6071],[42.70026,-0.0074,1619,6071],[42.70026,-0.0074,1618,6071],[42.70199,-0.00649,1602,6302],[42.70231,-0.00669,1599,6344],[42.70263,-0.00661,1597,6381],[42.70282,-0.00698,1594,6419],[42.70311,-0.00715,1589,6456],[42.7034,-0.00741,1583,6496],[42.70355,-0.00763,1579,6527],[42.70389,-0.00791,1575,6572],[42.70417,-0.00822,1578,6613],[42.70454,-0.00859,1572,6666],[42.70493,-0.00861,1565,6716],[42.70539,-0.00878,1560,6776],[42.70549,-0.00944,1556,6832],[42.70572,-0.00989,1549,6890],[42.7062,-0.00995,1541,6946],[42.70622,-0.00992,1541,6949],[42.70642,-0.00985,1539,6972],[42.70654,-0.0102,1530,7028],[42.70658,-0.01088,1522,7090],[42.70705,-0.01086,1514,7146],[42.70744,-0.01069,1506,7199],[42.70779,-0.01029,1499,7253],[42.70811,-0.00972,1491,7312],[42.70818,-0.00948,1488,7334],[42.70834,-0.00907,1483,7372],[42.70859,-0.00844,1475,7432],[42.70911,-0.00842,1466,7492],[42.70961,-0.00833,1457,7552],[42.71011,-0.00802,1455,7615],[42.71065,-0.00822,1454,7678],[42.71119,-0.00822,1449,7739],[42.71169,-0.00806,1444,7797],[42.71222,-0.00787,1442,7858],[42.71275,-0.00775,1441,7918],[42.71329,-0.00776,1438,7978],[42.71383,-0.00781,1439,8039],[42.71435,-0.0078,1438,8099],[42.71481,-0.00741,1435,8160],[42.71535,-0.00744,1433,8222],[42.71589,-0.00735,1430,8282],[42.71642,-0.00723,1429,8343],[42.71663,-0.00723,1428,8366],[42.71663,-0.00723,1428,8366],[42.71666,-0.00731,1428,8373],[42.71717,-0.00744,1426,8432],[42.71755,-0.00784,1424,8486],[42.7176,-0.00818,1428,8519],[42.71758,-0.00868,1426,8562],[42.71765,-0.00889,1426,8584],[42.71765,-0.00889,1426,8584],[42.71785,-0.00896,1430,8615],[42.71814,-0.00926,1433,8656],[42.71845,-0.00932,1439,8692],[42.71883,-0.00901,1438,8744],[42.71914,-0.00846,1436,8801],[42.71956,-0.00844,1431,8853],[42.71981,-0.00867,1424,8898],[42.71993,-0.00878,1417,8923],[42.72017,-0.00884,1411,8951],[42.7205,-0.00891,1409,8991],[42.7209,-0.00894,1409,9037],[42.72123,-0.00901,1408,9077],[42.72161,-0.00886,1405,9124],[42.72187,-0.00843,1403,9172],[42.72209,-0.00809,1402,9212],[42.72226,-0.00811,1403,9239],[42.7225,-0.00789,1401,9274],[42.72298,-0.00794,1398,9328],[42.72346,-0.00801,1397,9383],[42.72388,-0.00834,1397,9437],[42.72436,-0.00848,1393,9492],[42.72484,-0.00833,1394,9548],[42.7253,-0.00804,1391,9604],[42.72577,-0.00776,1390,9662],[42.72628,-0.00761,1389,9719],[42.72678,-0.00762,1388,9775],[42.72729,-0.00778,1386,9834],[42.72777,-0.0079,1386,9889],[42.72826,-0.00807,1388,9946],[42.72877,-0.00813,1389,10005],[42.72929,-0.0082,1387,10063],[42.72979,-0.00831,1384,10120],[42.73025,-0.00861,1383,10178],[42.73062,-0.00876,1383,10221],[42.73072,-0.0088,1382,10233]];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Gavarnie, start and finish</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Turnaround, 1750 m</text>`+
+  `<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],e0=1350,e1=1800;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=1400;e<=1800;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+</body>
+</html>

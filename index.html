@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpina Hikes</title>
+<meta name="description" content="Hikes in the Alps, the Jura and the Pyrenees: routes, maps, GPX tracks and videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--glow:#ff5b3e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,.nav{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(70svh,620px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(assets/home.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 25%,rgba(10,14,20,0) 50%,rgba(10,14,20,.7) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none}
+.nav a:hover{text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(44px,7vw,84px);line-height:1;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:560px;font-size:18px;margin:12px 0 0}
+h2{font-size:clamp(30px,3.6vw,42px);line-height:1.05;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
+.card img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.card div{padding:14px 16px 18px}
+.card h3{font-size:26px;line-height:1.1;margin:0 0 4px}
+.meta{font-size:15px;color:var(--mute)}
+.stats{font:600 18px "Barlow Condensed",sans-serif;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card:hover h3{text-decoration:underline;text-decoration-color:var(--glow)}
+.card:focus-visible,.nav a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="#hikes">Hikes</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <h1>Alpina Hikes</h1>
+    <p>Day hikes in the mountains, each with its route, a map, the GPX track and a video of the day.</p>
+  </div>
+</header>
+
+<main class="band" id="hikes">
+  <div class="wrap">
+    <h2>All hikes</h2>
+    <div class="grid">
+<!-- HIKES: newest first. One <a class="card"> per hike. -->
+      <a class="card" href="hikes/2025-10-12-cirque-de-gavarnie/">
+        <img src="hikes/2025-10-12-cirque-de-gavarnie/img/card.jpg" alt="The walls of the Cirque de Gavarnie" loading="lazy">
+        <div>
+          <h3>Cirque de Gavarnie</h3>
+          <div class="meta">Pyrenees, France · 12 October 2025</div>
+          <div class="stats">T2 · ↑ 410 m · 10.2 km</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+</body>
+</html>
