@@ -39,14 +39,29 @@ h2{font-size:clamp(30px,3.6vw,42px);line-height:1.05;margin:0 0 20px}
 .stats{font:600 18px "Barlow Condensed",sans-serif;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card:hover h3{text-decoration:underline;text-decoration-color:var(--glow)}
 .card:focus-visible,.nav a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
-.filters{display:none;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:0 0 24px}
+.filters{display:none;flex-direction:column;gap:14px;margin:0 0 26px}
 .js .filters{display:flex}
-.filters label{display:flex;flex-direction:column;gap:4px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-.filters select{font:500 16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 32px 8px 12px;min-width:150px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-.filters select:focus-visible,.filters button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
-.filters button{font:600 16px "Barlow Condensed",sans-serif;background:none;border:0;color:var(--glow);padding:8px 4px;cursor:pointer}
-.filters button[hidden]{display:none}
-.count{margin-left:auto;font-size:15px;color:var(--mute);padding-bottom:8px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 15px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:#fff}
+.chip:focus-visible,.filters button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.range{max-width:420px}
+.rlab{font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.rlab b{color:var(--ink);font-weight:600;letter-spacing:0;text-transform:none;margin-left:6px}
+.slider{position:relative;height:38px}
+.slider::before,.fill{content:"";position:absolute;top:17px;height:4px;border-radius:2px}
+.slider::before{left:0;right:0;background:var(--line)}
+.fill{background:var(--glow)}
+.slider input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.slider input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--glow);cursor:pointer}
+.slider input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--glow);cursor:pointer}
+.slider input::-moz-range-track{background:none}
+.slider input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--glow);outline-offset:2px}
+#f-clear{font:600 16px "Barlow Condensed",sans-serif;background:none;border:0;color:var(--glow);padding:8px 4px;cursor:pointer}
+#f-clear[hidden]{display:none}
+.fbar{display:flex;align-items:center;gap:16px}
+.count{font-size:15px;color:var(--mute)}
 .empty{color:var(--mute)}
 footer{background:var(--ink);color:var(--bg)}
 footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
@@ -69,17 +84,22 @@ footer img{height:26px;width:auto}
   <div class="wrap">
     <h2>All hikes</h2>
     <form class="filters" aria-label="Filter hikes" onsubmit="return false">
-      <label>Country<select id="f-country"><option value="">All</option></select></label>
-      <label>Region<select id="f-region"><option value="">All</option></select></label>
-      <label>SAC level<select id="f-sac"><option value="">All</option></select></label>
-      <label>Highest point<select id="f-elev"><option value="">Any</option><option value="0-1999">Below 2000 m</option><option value="2000-2499">2000 – 2499 m</option><option value="2500-2999">2500 – 2999 m</option><option value="3000-9999">3000 m and above</option></select></label>
-      <button type="button" id="f-clear" hidden>Clear filters</button>
-      <span class="count" id="f-count" aria-live="polite"></span>
+      <div class="fg"><span class="rlab" id="l-country">Country</span><div class="chips" id="f-country" role="group" aria-labelledby="l-country"></div></div>
+      <div class="fg"><span class="rlab" id="l-region">Region</span><div class="chips" id="f-region" role="group" aria-labelledby="l-region"></div></div>
+      <div class="fg"><span class="rlab" id="l-sac">SAC level</span><div class="chips" id="f-sac" role="group" aria-labelledby="l-sac"></div></div>
+      <div class="fg range" role="group" aria-labelledby="f-gain-lab">
+        <span class="rlab" id="f-gain-lab">Height gain <b id="f-gain-out"></b></span>
+        <div class="slider"><div class="fill" id="f-fill"></div>
+          <input type="range" id="f-gmin" step="50" aria-label="Minimum height gain">
+          <input type="range" id="f-gmax" step="50" aria-label="Maximum height gain">
+        </div>
+      </div>
+      <div class="fbar"><button type="button" id="f-clear" hidden>Clear filters</button><span class="count" id="f-count" aria-live="polite"></span></div>
     </form>
     <p class="empty" id="f-empty" hidden>No hikes match these filters.</p>
     <div class="grid">
 <!-- HIKES: newest first. One <a class="card"> per hike. -->
-      <a class="card" href="hikes/2025-10-05-lac-d-estom/" data-country="France" data-region="Hautes-Pyrénées" data-sac="T2" data-elev="1782">
+      <a class="card" href="hikes/2025-10-05-lac-d-estom/" data-country="France" data-region="Hautes-Pyrénées" data-sac="T2" data-gain="460">
         <img src="hikes/2025-10-05-lac-d-estom/img/card.jpg" alt="Lac d'Estom under the clouds" loading="lazy">
         <div>
           <h3>Lac d'Estom</h3>
@@ -87,7 +107,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T2 · ↑ 460 m · 13.4 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-08-09-wildgaerst/" data-country="Switzerland" data-region="Grindelwald" data-sac="T4" data-elev="2891">
+      <a class="card" href="hikes/2025-08-09-wildgaerst/" data-country="Switzerland" data-region="Grindelwald" data-sac="T4" data-gain="990">
         <img src="hikes/2025-08-09-wildgaerst/img/card.jpg" alt="Bachsee and the Schreckhorn from the Wildgärst path" loading="lazy">
         <div>
           <h3>Wildgärst</h3>
@@ -95,7 +115,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T4 · ↑ 990 m · 14.7 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-07-29-monte-moro-pass/" data-country="Switzerland" data-region="Saastal" data-sac="T2" data-elev="2868">
+      <a class="card" href="hikes/2025-07-29-monte-moro-pass/" data-country="Switzerland" data-region="Saastal" data-sac="T2" data-gain="720">
         <img src="hikes/2025-07-29-monte-moro-pass/img/card.jpg" alt="Monte Rosa from the Monte Moro Pass" loading="lazy">
         <div>
           <h3>Monte Moro Pass</h3>
@@ -103,7 +123,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T2 · ↑ 720 m · 15.3 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-07-17-melchsee-frutt-hochstollen/" data-country="Switzerland" data-region="Melchsee-Frutt" data-sac="T3" data-elev="2481">
+      <a class="card" href="hikes/2025-07-17-melchsee-frutt-hochstollen/" data-country="Switzerland" data-region="Melchsee-Frutt" data-sac="T3" data-gain="580">
         <img src="hikes/2025-07-17-melchsee-frutt-hochstollen/img/card.jpg" alt="Clouds over the Hochstollen ridge" loading="lazy">
         <div>
           <h3>Hochstollen</h3>
@@ -111,7 +131,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T3 · ↑ 580 m · 8.6 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-06-29-bettmerhorn/" data-country="Switzerland" data-region="Aletsch Arena" data-sac="T4" data-elev="2858">
+      <a class="card" href="hikes/2025-06-29-bettmerhorn/" data-country="Switzerland" data-region="Aletsch Arena" data-sac="T4" data-gain="260">
         <img src="hikes/2025-06-29-bettmerhorn/img/card.jpg" alt="The Aletsch Glacier from the Bettmerhorn ridge" loading="lazy">
         <div>
           <h3>Bettmerhorn</h3>
@@ -133,19 +153,27 @@ footer img{height:26px;width:auto}
 document.documentElement.classList.add('js');
 (()=>{
 const cards=[...document.querySelectorAll('.grid .card')],$=id=>document.getElementById(id);
-const sel={country:$('f-country'),region:$('f-region'),sac:$('f-sac'),elev:$('f-elev')};
-const fill=(el,vals)=>{const cur=el.value;el.length=1;[...new Set(vals)].sort((a,b)=>a.localeCompare(b)).forEach(v=>el.add(new Option(v,v)));el.value=vals.includes(cur)?cur:''};
-fill(sel.country,cards.map(c=>c.dataset.country));fill(sel.sac,cards.map(c=>c.dataset.sac));
-const regions=()=>fill(sel.region,cards.filter(c=>!sel.country.value||c.dataset.country==sel.country.value).map(c=>c.dataset.region));
-const apply=()=>{let n=0;const[lo,hi]=(sel.elev.value||'0-99999').split('-').map(Number);
-cards.forEach(c=>{const d=c.dataset,e=+d.elev,ok=(!sel.country.value||d.country==sel.country.value)&&(!sel.region.value||d.region==sel.region.value)&&(!sel.sac.value||d.sac==sel.sac.value)&&e>=lo&&e<=hi;c.hidden=!ok;n+=ok});
-$('f-count').textContent=n+(n==1?' hike':' hikes');$('f-empty').hidden=n>0;
-const any=Object.values(sel).some(s=>s.value);$('f-clear').hidden=!any;
-const q=new URLSearchParams();for(const k in sel)if(sel[k].value)q.set(k,sel[k].value);try{history.replaceState(null,'',(q.size?'?'+q:location.pathname)+location.hash)}catch(e){}};
-const q=new URLSearchParams(location.search);sel.country.value=q.get('country')||'';regions();
-for(const k of['region','sac','elev'])sel[k].value=q.get(k)||'';
-sel.country.onchange=()=>{regions();apply()};sel.region.onchange=sel.sac.onchange=sel.elev.onchange=apply;
-$('f-clear').onclick=()=>{for(const k in sel)sel[k].value='';regions();apply()};
+const pick={country:new Set(),region:new Set(),sac:new Set()};
+const uniq=v=>[...new Set(v)].sort((a,b)=>a.localeCompare(b));
+const chips=(k,vals)=>{const box=$('f-'+k);box.textContent='';for(const v of pick[k])if(!vals.includes(v))pick[k].delete(v);
+ for(const v of vals){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed',pick[k].has(v));
+ b.onclick=()=>{pick[k].has(v)?pick[k].delete(v):pick[k].add(v);if(k=='country')regions();else b.setAttribute('aria-pressed',pick[k].has(v));apply()};box.append(b)}};
+const regions=()=>{chips('country',uniq(cards.map(c=>c.dataset.country)));chips('region',uniq(cards.filter(c=>!pick.country.size||pick.country.has(c.dataset.country)).map(c=>c.dataset.region)))};
+const gmin=$('f-gmin'),gmax=$('f-gmax'),TOP=Math.max(500,Math.ceil(Math.max(...cards.map(c=>+c.dataset.gain))/100)*100);
+for(const r of[gmin,gmax]){r.min=0;r.max=TOP}gmin.value=0;gmax.value=TOP;
+const gain=()=>{let a=+gmin.value,b=+gmax.value;if(a>b){if(document.activeElement==gmin)gmin.value=a=b;else gmax.value=b=a}
+ $('f-gain-out').textContent=a+' – '+b+' m';$('f-fill').style.left=a/TOP*100+'%';$('f-fill').style.right=(100-b/TOP*100)+'%';return[a,b]};
+const apply=()=>{let n=0;const[lo,hi]=gain();
+ cards.forEach(c=>{const d=c.dataset,ok=['country','region','sac'].every(k=>!pick[k].size||pick[k].has(d[k]))&&+d.gain>=lo&&+d.gain<=hi;c.hidden=!ok;n+=ok});
+ $('f-count').textContent=n+(n==1?' hike':' hikes');$('f-empty').hidden=n>0;
+ $('f-clear').hidden=!(Object.values(pick).some(x=>x.size)||lo>0||hi<TOP);
+ const q=new URLSearchParams();for(const k in pick)if(pick[k].size)q.set(k,[...pick[k]].join('|'));if(lo>0)q.set('gmin',lo);if(hi<TOP)q.set('gmax',hi);
+ try{history.replaceState(null,'',(q.size?'?'+q:location.pathname)+location.hash)}catch(e){}};
+const q=new URLSearchParams(location.search);for(const k in pick)(q.get(k)||'').split('|').filter(Boolean).forEach(v=>pick[k].add(v));
+if(q.get('gmin'))gmin.value=q.get('gmin');if(q.get('gmax'))gmax.value=q.get('gmax');
+chips('sac',uniq(cards.map(c=>c.dataset.sac)));regions();
+gmin.oninput=gmax.oninput=apply;
+$('f-clear').onclick=()=>{for(const k in pick)pick[k].clear();gmin.value=0;gmax.value=TOP;chips('sac',uniq(cards.map(c=>c.dataset.sac)));regions();apply()};
 apply();
 })();
 </script>
