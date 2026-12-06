@@ -42,14 +42,23 @@ h2{font-size:clamp(30px,3.6vw,42px);line-height:1.05;margin:0 0 20px}
 footer{background:var(--ink);color:var(--bg)}
 footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
 footer img{height:26px;width:auto}
+#map{height:clamp(320px,55vh,560px);border:1px solid var(--line);border-radius:10px;margin:0 0 24px;background:#dfe3e0;z-index:0}
+.leaflet-container{font:15px/1.4 Barlow,sans-serif}
+.pop h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 2px}
+.pop .m{color:#5d6168;font-size:13px}
+.pop .s{font:600 16px "Barlow Condensed",sans-serif;margin:4px 0 6px}
+.pop a{color:#d8432a;font-weight:600}
+.pin{width:16px;height:16px;border-radius:50%;background:var(--glow);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.card.on{border-color:var(--glow)}
 </style>
 <link rel="stylesheet" href="assets/filters.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body>
 <header class="hero">
   <nav class="nav" aria-label="Site">
     <img src="assets/wordmark.png" alt="Alpina Hikes">
-    <ul><li><a href="#hikes">Hikes</a></li><li><a href="map/">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+    <ul><li><a href="#hikes">Hikes</a></li><li><a href="#map">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
   </nav>
   <div class="htxt">
     <h1>Alpina Hikes</h1>
@@ -61,6 +70,7 @@ footer img{height:26px;width:auto}
   <div class="wrap">
     <h2>All hikes</h2>
     <div id="filters"></div>
+    <div id="map" role="region" aria-label="Map of all hikes"></div>
     <p class="empty" id="f-empty" hidden>No hikes match these filters.</p>
     <div class="grid">
 <!-- HIKES: newest first. One <a class="card"> per hike. -->
@@ -114,7 +124,37 @@ footer img{height:26px;width:auto}
     <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
   </div>
 </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/hikes.js"></script>
 <script src="assets/filters.js"></script>
-<script>initFilters([...document.querySelectorAll('.grid .card')]);</script>
+<script>
+{
+const cards=[...document.querySelectorAll('.grid .card')];
+const slugOf=c=>c.getAttribute('href').split('/')[1];
+let upd=()=>{};
+if(window.L&&window.HIKES){
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const map=L.map('map',{scrollWheelZoom:false});
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(map);
+map.on('focus click',()=>map.scrollWheelZoom.enable());map.on('blur mouseout',()=>map.scrollWheelZoom.disable());
+const icon=L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[16,16],iconAnchor:[8,8]});
+const all=L.featureGroup().addTo(map),bySlug={};
+const card=s=>cards.find(c=>slugOf(c)==s);
+HIKES.forEach(h=>{
+  const line=L.polyline(h.pts,{color:'#ff5b3e',weight:4});
+  const g=L.featureGroup([L.polyline(h.pts,{color:'#fff',weight:7,opacity:.9}),line,L.marker(h.pts[0],{icon,title:h.name,keyboard:false})]);
+  g.bindPopup(`<div class="pop"><h3>${esc(h.name)}</h3><div class="m">Hike #${h.num} · ${esc(h.region)}, ${esc(h.country)} · ${esc(h.date)}</div><div class="s">${esc(h.sac)} · ↑ ${h.gain} m · ${esc(h.km)} km</div><a href="hikes/${esc(h.slug)}/">Open the hike →</a></div>`,{maxWidth:260});
+  const hi=v=>{line.setStyle({weight:v?7:4});card(h.slug)?.classList.toggle('on',v);if(v)g.bringToFront()};
+  g.on('mouseover',()=>hi(true));g.on('mouseout',()=>hi(false));
+  bySlug[h.slug]={g,hi};
+});
+cards.forEach(c=>{const b=bySlug[slugOf(c)];if(!b)return;c.addEventListener('mouseenter',()=>b.hi(true));c.addEventListener('mouseleave',()=>b.hi(false))});
+let first=true;
+upd=vis=>{all.clearLayers();map.closePopup();vis.forEach(c=>{const b=bySlug[slugOf(c)];if(b)all.addLayer(b.g)});
+  if(all.getLayers().length)map.fitBounds(all.getBounds(),{padding:[30,30],maxZoom:13,animate:!first});first=false};
+}else document.getElementById('map').hidden=true;
+initFilters(cards,v=>upd(v));
+}
+</script>
 </body>
 </html>
