@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte Moro Pass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Hike #3 · Saastal, Switzerland · 29 July 2025</p>
+    <h1>Monte Moro Pass</h1>
+    <p>From the Mattmark reservoir up the old mule track to the Monte Moro Pass, with the east face of Monte Rosa right in front of you.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T2</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">15.3 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 720 m</div><div class="lab">Ascent (↓ 740 m)</div></div>
+    <div><div class="num">2868 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">6 h 15</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Out and back</div><div class="lab">Mattmark and back</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Over the old pass to Monte Rosa</h2>
+      <div class="prose">
+        <p>The day started at the Mattmark dam, at the head of the Saas valley. A broad path follows the reservoir and then the valley floor, with green slopes on both sides and the pass still hidden above.</p>
+        <p>Higher up the path turns into the old mule track over the Monte Moro, built with big stone slabs and steps that people have walked for centuries. It climbs steadily through grey rock, and the last part to the pass has a few metal stairs.</p>
+        <p>At the top, at 2868 m, is the border with Italy, a golden statue of the Madonna and prayer flags in the wind. On the other side the ground drops away to Macugnaga and the huge east face of Monte Rosa fills the view. We took our time at the small lakes on the pass and went back the same way.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.instagram.com/alpinahikes/" aria-label="Watch the reel on Instagram">
+        <img src="img/video.jpg" alt="Monte Moro Pass">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The reel from this day, on Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 720 m of climbing on a well made path, gentle along the reservoir and steeper on the stone steps of the old mule track. Near the pass there are some metal stairs over the slabs. Mostly T2, a bit more demanding on the last rocky section. The pass is high: bring warm layers, and turn back if a storm is building.</p>
+        </div>
+        <a class="dl" href="2025-07-29_Monte-Moro-Pass.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for Switzerland: <a href="https://map.geo.admin.ch">swisstopo</a> (and for the Italian side, a Kompass or Geo4Map map of Macugnaga)), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Up the valley above Mattmark" loading="lazy"><figcaption>Up the valley above Mattmark</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="The stone steps of the old mule track" loading="lazy"><figcaption>The stone steps of the old mule track</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Prayer flags and Monte Rosa" loading="lazy"><figcaption>Prayer flags and Monte Rosa</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="Metal stairs up to the statue" loading="lazy"><figcaption>Metal stairs up to the statue</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="Rocky peaks above the pass" loading="lazy"><figcaption>Rocky peaks above the pass</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="A small lake on the pass" loading="lazy"><figcaption>A small lake on the pass</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>PostBus from Saas-Grund or Saas-Fee to Mattmark, at the end of the valley road. Check the timetable for the last bus back.</p></div>
+      <div><h3>Season</h3><p>Midsummer to early autumn, once the snow has gone from the pass. Late July was clear and dry.</p></div>
+      <div><h3>Water and food</h3><p>A restaurant at the Mattmark dam, and the Rifugio Oberto-Maroli just over the border on the Italian side.</p></div>
+      <div><h3>Good to know</h3><p>The pass is the border with Italy, so carry an ID. The cable car up from Macugnaga makes the Italian side busier.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[46.04239,7.95485,2236,0],[46.0427,7.95397,2238,117],[46.04229,7.95371,2242,170],[46.04179,7.95361,2246,226],[46.04134,7.95374,2252,280],[46.04093,7.95405,2249,333],[46.04048,7.95433,2247,389],[46.04005,7.95439,2246,440],[46.03964,7.95459,2250,490],[46.03918,7.95463,2246,542],[46.03876,7.9545,2246,592],[46.03841,7.95437,2240,638],[46.03798,7.95456,2240,691],[46.03752,7.95467,2240,745],[46.03709,7.9549,2241,800],[46.03662,7.95511,2242,856],[46.0362,7.95472,2244,912],[46.03587,7.95427,2244,966],[46.03538,7.95415,2244,1023],[46.03489,7.95428,2244,1079],[46.03444,7.95455,2242,1134],[46.03408,7.95508,2241,1191],[46.0337,7.95556,2240,1249],[46.03328,7.95579,2240,1306],[46.03304,7.95643,2240,1362],[46.03265,7.95686,2240,1419],[46.03218,7.95713,2240,1475],[46.03175,7.95749,2240,1530],[46.03128,7.95779,2240,1587],[46.03082,7.95801,2239,1642],[46.03034,7.95822,2239,1698],[46.02986,7.95846,2239,1755],[46.02938,7.95868,2239,1811],[46.02889,7.95888,2240,1869],[46.02839,7.9591,2239,1926],[46.028,7.95956,2240,1984],[46.02756,7.95988,2239,2040],[46.02711,7.96018,2239,2095],[46.02665,7.96043,2240,2151],[46.02617,7.96063,2240,2206],[46.02574,7.96098,2241,2262],[46.02525,7.96106,2240,2317],[46.02479,7.96131,2239,2373],[46.02431,7.96161,2237,2432],[46.02386,7.9619,2236,2487],[46.02338,7.96217,2235,2544],[46.0229,7.96234,2233,2601],[46.02242,7.96265,2232,2659],[46.02196,7.96294,2230,2716],[46.02148,7.96317,2230,2773],[46.02099,7.96309,2230,2829],[46.02052,7.96312,2229,2881],[46.02013,7.96348,2228,2934],[46.0198,7.96376,2228,2987],[46.01948,7.96396,2227,3036],[46.01951,7.96447,2227,3086],[46.01943,7.96457,2230,3134],[46.01924,7.96479,2235,3178],[46.01916,7.9653,2243,3222],[46.01898,7.96565,2249,3267],[46.01864,7.96566,2257,3311],[46.01826,7.96562,2263,3359],[46.01795,7.96559,2270,3401],[46.01762,7.96594,2275,3448],[46.01725,7.9659,2281,3493],[46.01683,7.96594,2287,3542],[46.01643,7.96609,2294,3589],[46.01603,7.96606,2298,3638],[46.01559,7.96611,2297,3688],[46.01518,7.96598,2300,3739],[46.01474,7.96605,2304,3790],[46.0143,7.96627,2306,3842],[46.01393,7.96662,2308,3892],[46.01353,7.96686,2310,3942],[46.0132,7.96714,2314,3988],[46.01281,7.96722,2317,4035],[46.0124,7.96739,2321,4083],[46.01213,7.96779,2327,4129],[46.01181,7.96815,2331,4177],[46.01173,7.9677,2331,4221],[46.01153,7.96773,2337,4265],[46.01131,7.96808,2346,4310],[46.01108,7.96797,2354,4357],[46.01091,7.96746,2361,4401],[46.01062,7.96723,2368,4445],[46.0104,7.96738,2377,4488],[46.01019,7.96786,2383,4533],[46.01,7.96829,2386,4576],[46.01023,7.96874,2390,4620],[46.01024,7.96918,2395,4664],[46.01025,7.96968,2401,4708],[46.01027,7.97022,2412,4752],[46.01006,7.97069,2419,4796],[46.00991,7.97065,2427,4842],[46.00968,7.97081,2435,4886],[46.00943,7.97121,2443,4929],[46.00924,7.97167,2450,4972],[46.00903,7.97215,2457,5017],[46.0088,7.97262,2465,5062],[46.00867,7.97316,2472,5108],[46.00842,7.97361,2482,5156],[46.00802,7.97375,2486,5203],[46.00767,7.97389,2491,5250],[46.00731,7.97362,2494,5295],[46.00696,7.97343,2501,5341],[46.00672,7.97313,2509,5386],[46.00639,7.97332,2516,5427],[46.00607,7.97353,2523,5470],[46.00571,7.97374,2533,5515],[46.00545,7.97412,2542,5558],[46.00511,7.97423,2551,5602],[46.00487,7.97431,2562,5643],[46.00465,7.97455,2576,5687],[46.00443,7.97481,2587,5731],[46.00412,7.97509,2601,5775],[46.00386,7.97553,2615,5821],[46.00357,7.97586,2629,5867],[46.0033,7.97624,2641,5910],[46.00303,7.97653,2654,5953],[46.0029,7.97669,2665,5997],[46.00274,7.97679,2674,6041],[46.00246,7.97719,2684,6085],[46.00224,7.97764,2689,6129],[46.0021,7.97813,2696,6172],[46.00188,7.9785,2711,6214],[46.0017,7.97894,2724,6258],[46.00146,7.97897,2737,6301],[46.00121,7.97934,2753,6344],[46.00093,7.97944,2767,6387],[46.00074,7.9799,2778,6434],[46.00052,7.98023,2785,6479],[46.00034,7.98066,2796,6523],[46.00002,7.98072,2803,6568],[45.9997,7.98051,2809,6611],[45.99934,7.98061,2815,6655],[45.99896,7.98079,2832,6703],[45.99868,7.98112,2846,6746],[45.99843,7.98102,2857,6789],[45.99838,7.98077,2866,6832],[45.99818,7.98038,2874,6877],[45.99828,7.98016,2867,6922],[45.99849,7.98019,2874,6966],[45.99849,7.9801,2878,7010],[45.9985,7.97996,2875,7061],[45.99838,7.97986,2869,7105],[45.99817,7.97947,2855,7145],[45.9979,7.97912,2839,7187],[45.9978,7.97865,2829,7233],[45.99771,7.97855,2828,7279],[45.99765,7.97865,2830,7328],[45.99741,7.97825,2829,7373],[45.99717,7.97786,2824,7417],[45.99684,7.97761,2819,7462],[45.9966,7.97708,2822,7533],[45.99668,7.97685,2820,7577],[45.99684,7.97756,2818,7656],[45.99717,7.97781,2822,7701],[45.99742,7.97822,2825,7745],[45.99769,7.97862,2825,7794],[45.99782,7.979,2835,7839],[45.99812,7.97936,2850,7884],[45.99836,7.97983,2867,7930],[45.99837,7.98016,2865,7976],[45.99825,7.98053,2864,8020],[45.99842,7.98085,2857,8067],[45.99853,7.98116,2846,8111],[45.99882,7.98087,2836,8155],[45.99909,7.98077,2821,8197],[45.99943,7.98061,2816,8238],[45.99979,7.9805,2810,8285],[46.00011,7.98073,2802,8328],[46.00039,7.98054,2795,8371],[46.00061,7.98029,2788,8413],[46.00073,7.97984,2781,8456],[46.00094,7.97948,2770,8496],[46.00116,7.97936,2758,8538],[46.00141,7.97905,2744,8582],[46.00162,7.9791,2733,8625],[46.00186,7.97871,2719,8669],[46.00204,7.9783,2700,8713],[46.0022,7.97774,2697,8764],[46.00245,7.97737,2687,8806],[46.00265,7.97697,2684,8850],[46.00291,7.97668,2672,8894],[46.00311,7.97639,2658,8935],[46.00341,7.97611,2645,8982],[46.00369,7.9758,2630,9025],[46.00393,7.97545,2620,9066],[46.00416,7.97506,2606,9110],[46.00446,7.97475,2592,9155],[46.00472,7.97447,2580,9201],[46.00495,7.97416,2567,9245],[46.00529,7.97421,2554,9289],[46.00559,7.97392,2544,9331],[46.00588,7.97371,2534,9379],[46.00626,7.97343,2527,9426],[46.00659,7.9732,2519,9470],[46.00686,7.97336,2510,9515],[46.00724,7.97358,2502,9563],[46.00767,7.97385,2497,9617],[46.00817,7.97364,2486,9686],[46.00856,7.97349,2479,9733],[46.00869,7.97294,2472,9780],[46.00887,7.97245,2466,9824],[46.00912,7.97199,2459,9871],[46.0093,7.97148,2452,9916],[46.0095,7.97102,2444,9960],[46.0098,7.97064,2436,10006],[46.01005,7.97019,2432,10052],[46.0099,7.97059,2433,10097],[46.01005,7.97066,2424,10142],[46.01022,7.97012,2414,10190],[46.01026,7.96956,2404,10235],[46.01031,7.96901,2397,10282],[46.01008,7.96849,2394,10334],[46.01009,7.96796,2390,10382],[46.01033,7.9675,2385,10429],[46.01056,7.96729,2376,10474],[46.01088,7.96732,2367,10520],[46.01102,7.96782,2360,10563],[46.01126,7.96815,2353,10609],[46.01151,7.96789,2344,10653],[46.01165,7.96755,2339,10699],[46.01172,7.96803,2338,10745],[46.01207,7.96785,2333,10793],[46.01233,7.96741,2327,10840],[46.01275,7.96722,2323,10890],[46.01316,7.96718,2320,10937],[46.01351,7.9669,2315,10984],[46.0139,7.96664,2314,11034],[46.01424,7.96634,2312,11079],[46.01467,7.96608,2308,11131],[46.0151,7.966,2306,11181],[46.01542,7.9657,2298,11227],[46.01574,7.96551,2291,11276],[46.01601,7.96514,2285,11322],[46.01622,7.96474,2271,11367],[46.01661,7.96484,2264,11414],[46.01696,7.96466,2258,11457],[46.01733,7.96448,2252,11504],[46.01775,7.9644,2249,11552],[46.01812,7.96426,2242,11598],[46.01854,7.96415,2238,11648],[46.0189,7.96407,2235,11694],[46.01933,7.96419,2233,11745],[46.01963,7.96385,2232,11795],[46.02005,7.96356,2233,11849],[46.02048,7.96315,2234,11906],[46.02101,7.96313,2235,11967],[46.02153,7.96317,2234,12026],[46.022,7.96294,2235,12081],[46.02248,7.96267,2237,12139],[46.02296,7.96234,2238,12198],[46.02346,7.96218,2239,12256],[46.02394,7.96187,2240,12315],[46.02445,7.96155,2241,12377],[46.02492,7.96123,2242,12436],[46.02538,7.96106,2243,12489],[46.02586,7.96085,2243,12548],[46.02636,7.96055,2243,12609],[46.02685,7.9603,2242,12668],[46.02737,7.96005,2242,12729],[46.02784,7.95974,2243,12787],[46.02823,7.95924,2242,12846],[46.02875,7.95897,2242,12908],[46.02924,7.95876,2242,12966],[46.02976,7.95854,2242,13026],[46.03024,7.95825,2242,13083],[46.03078,7.95804,2242,13146],[46.03128,7.95779,2242,13206],[46.0318,7.95751,2242,13267],[46.03223,7.95709,2241,13326],[46.03273,7.95683,2242,13386],[46.03309,7.95628,2241,13446],[46.03336,7.95564,2241,13505],[46.03378,7.95543,2241,13561],[46.03416,7.95499,2242,13616],[46.03452,7.95451,2244,13672],[46.03498,7.95421,2245,13728],[46.03548,7.95414,2246,13785],[46.036,7.95431,2245,13845],[46.03635,7.95482,2245,13903],[46.03678,7.95509,2244,13959],[46.03727,7.95489,2243,14017],[46.03771,7.95463,2242,14075],[46.03821,7.95455,2241,14132],[46.03869,7.95433,2244,14190],[46.03899,7.9546,2248,14236],[46.03945,7.95464,2247,14288],[46.03981,7.95451,2250,14330],[46.04023,7.95444,2245,14380],[46.04064,7.95431,2249,14431],[46.04104,7.95394,2251,14484],[46.04143,7.95369,2249,14533],[46.04191,7.9536,2244,14587],[46.04237,7.95377,2242,14641],[46.04282,7.95376,2238,14693],[46.04329,7.95355,2235,14748],[46.04378,7.95365,2231,14804],[46.04427,7.95374,2230,14860],[46.04616,7.95439,2225,15116],[46.04664,7.95442,2226,15171],[46.04714,7.95444,2223,15226],[46.04761,7.95431,2217,15280],[46.04798,7.95439,2213,15326]];const END_LABEL='';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Mattmark</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Monte Moro Pass, 2868 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+</body>
+</html>

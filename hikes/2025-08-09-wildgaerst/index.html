@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildgärst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Hike #4 · Grindelwald, Switzerland · 9 August 2025</p>
+    <h1>Wildgärst</h1>
+    <p>A loop from First over the rocky Wildgärst and back past Bachsee, with the Eiger, Schreckhorn and Wetterhorn on the horizon all day.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T4</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">14.7 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 990 m</div><div class="lab">Ascent (↓ 980 m)</div></div>
+    <div><div class="num">2891 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">6 h 20</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Loop</div><div class="lab">First and back</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Above the Bachsee crowds</h2>
+      <div class="prose">
+        <p>We started at First, above Grindelwald, with the green pastures in front and the big north faces of the Bernese Alps lined up across the valley.</p>
+        <p>Instead of the busy path to Bachsee we turned up towards the Grossi Chrinne. The meadows give way to scree and rock, and a short section with fixed cables leads onto the ridge. From there it is a rough walk over broken stones to the top of the Wildgärst, at 2891 m, where you can see from the Eiger to the Schreckhorn.</p>
+        <p>The way down passes the small Häxeseewli and then reaches the Bachsee, much busier but still beautiful, before an easy walk back to First.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.instagram.com/alpinahikes/" aria-label="Watch the reel on Instagram">
+        <img src="img/video.jpg" alt="Wildgärst">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The reel from this day, on Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 990 m of climbing. The Bachsee part is an easy, popular path, but the way up to the Wildgärst crosses steep scree and a short rocky section with fixed cables, then rough ground to the summit. T4: sure-footed only, with no fear of some exposure, and only in dry weather. For an easier day, walk from First to Bachsee and back (T2).</p>
+        </div>
+        <a class="dl" href="2025-08-09_First-Wildgaerst-Bachsee.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for Switzerland: <a href="https://map.geo.admin.ch">swisstopo</a>), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Morning on the pastures above First" loading="lazy"><figcaption>Morning on the pastures above First</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="Into the scree below the ridge" loading="lazy"><figcaption>Into the scree below the ridge</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="The cable section" loading="lazy"><figcaption>The cable section</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="Broken rock on the summit ridge" loading="lazy"><figcaption>Broken rock on the summit ridge</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="On the Wildgärst, the Eiger behind" loading="lazy"><figcaption>On the Wildgärst, the Eiger behind</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="Bachsee on the way down" loading="lazy"><figcaption>Bachsee on the way down</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>Train to Grindelwald, then the gondola up to First. Check the time of the last gondola down.</p></div>
+      <div><h3>Season</h3><p>July to September, when the ridge is free of snow. Early August was clear and warm.</p></div>
+      <div><h3>Water and food</h3><p>Restaurant at First. Nothing on the ridge, so carry enough water for a hot day.</p></div>
+      <div><h3>Good to know</h3><p>The cable section and the scree are much harder when wet. Bachsee is very busy in summer; the ridge is not.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[46.66032,8.05393,2162,0],[46.66053,8.05391,2161,58],[46.6608,8.05338,2161,111],[46.66122,8.05317,2159,165],[46.66163,8.05355,2157,223],[46.66165,8.05419,2153,275],[46.66172,8.05488,2145,331],[46.66148,8.05552,2140,387],[46.66105,8.05594,2132,445],[46.66071,8.05644,2126,503],[46.66102,8.05704,2121,562],[46.66131,8.05764,2119,618],[46.66175,8.05763,2114,676],[46.66213,8.05803,2110,734],[46.66254,8.05847,2105,792],[46.66302,8.0587,2099,849],[46.66343,8.05909,2094,906],[46.66374,8.05964,2088,961],[46.6642,8.06002,2082,1019],[46.66455,8.06051,2078,1075],[46.6648,8.06109,2080,1129],[46.6652,8.06147,2082,1184],[46.66567,8.06168,2083,1240],[46.66618,8.06163,2085,1297],[46.66656,8.06141,2092,1343],[46.66695,8.06144,2097,1390],[46.66732,8.06153,2105,1433],[46.66771,8.0617,2115,1478],[46.6681,8.0618,2119,1523],[46.66853,8.0618,2119,1572],[46.66897,8.06178,2122,1622],[46.6694,8.06181,2126,1671],[46.66982,8.06186,2128,1719],[46.67025,8.06186,2133,1767],[46.67064,8.06201,2140,1814],[46.67094,8.0621,2147,1857],[46.67127,8.06234,2154,1901],[46.67155,8.06263,2164,1942],[46.67172,8.063,2176,1985],[46.67195,8.0635,2180,2035],[46.67229,8.0639,2182,2086],[46.67254,8.06436,2188,2132],[46.67273,8.06486,2196,2178],[46.67302,8.06504,2206,2222],[46.67324,8.06469,2216,2266],[46.67345,8.06516,2222,2310],[46.6737,8.06561,2233,2357],[46.67403,8.06578,2240,2402],[46.67428,8.06533,2248,2448],[46.67463,8.06514,2252,2491],[46.67493,8.06497,2257,2534],[46.67519,8.06536,2266,2577],[46.67553,8.06549,2272,2620],[46.67587,8.0655,2283,2663],[46.67616,8.06583,2297,2707],[46.67638,8.06631,2308,2755],[46.67672,8.06652,2311,2798],[46.67708,8.06672,2316,2844],[46.67728,8.06712,2324,2886],[46.67759,8.06731,2333,2929],[46.67794,8.06754,2342,2974],[46.67823,8.06779,2353,3015],[46.68033,8.0687,2426,3263],[46.68075,8.06889,2448,3320],[46.68105,8.06873,2464,3364],[46.68134,8.06848,2482,3409],[46.68159,8.06826,2501,3455],[46.68182,8.06776,2527,3507],[46.68213,8.06786,2541,3552],[46.68244,8.0679,2563,3598],[46.68268,8.06785,2580,3644],[46.68286,8.0676,2606,3689],[46.6831,8.06746,2634,3737],[46.6833,8.06735,2606,3782],[46.68362,8.06728,2593,3827],[46.68397,8.06722,2594,3871],[46.6843,8.06707,2592,3916],[46.6846,8.06669,2595,3961],[46.68487,8.06663,2601,4005],[46.68519,8.06684,2609,4049],[46.68547,8.06723,2620,4093],[46.68578,8.06757,2629,4138],[46.6859,8.0681,2637,4183],[46.68614,8.06853,2645,4227],[46.68634,8.06896,2653,4269],[46.6865,8.0695,2660,4316],[46.68662,8.07004,2669,4360],[46.68666,8.07054,2681,4403],[46.68694,8.07095,2687,4452],[46.68721,8.07133,2684,4495],[46.68731,8.07179,2688,4536],[46.68731,8.0723,2689,4579],[46.6875,8.07275,2690,4623],[46.68779,8.07308,2701,4666],[46.6879,8.07334,2703,4713],[46.68818,8.07308,2711,4757],[46.6885,8.07289,2714,4801],[46.68888,8.07299,2719,4846],[46.68932,8.0733,2737,4908],[46.68961,8.07355,2746,4951],[46.68992,8.07363,2756,4993],[46.69023,8.07369,2769,5038],[46.6905,8.07385,2784,5082],[46.69083,8.074,2799,5125],[46.69103,8.07405,2808,5169],[46.69125,8.07384,2819,5216],[46.69153,8.07417,2837,5261],[46.69176,8.0744,2848,5304],[46.6921,8.07464,2860,5350],[46.69241,8.0747,2874,5392],[46.6927,8.07429,2882,5439],[46.69274,8.07402,2887,5485],[46.69291,8.07452,2888,5531],[46.69285,8.07504,2875,5573],[46.6931,8.07546,2871,5618],[46.69299,8.07509,2875,5660],[46.69289,8.07458,2886,5704],[46.69275,8.07407,2889,5750],[46.69254,8.07357,2891,5796],[46.6925,8.07346,2891,5844],[46.69266,8.07391,2893,5887],[46.69263,8.07441,2888,5932],[46.69236,8.07468,2879,5977],[46.69207,8.07462,2867,6020],[46.69174,8.07439,2854,6064],[46.69142,8.07414,2838,6110],[46.69115,8.07399,2826,6153],[46.69086,8.07389,2813,6196],[46.69057,8.07392,2801,6237],[46.6903,8.0739,2787,6280],[46.69007,8.07369,2775,6323],[46.68978,8.07366,2766,6366],[46.68951,8.07342,2758,6410],[46.68933,8.07311,2747,6454],[46.68903,8.07306,2734,6498],[46.6887,8.07287,2728,6541],[46.68834,8.07281,2727,6586],[46.68806,8.07317,2719,6631],[46.68783,8.07289,2706,6677],[46.68749,8.0727,2697,6722],[46.68734,8.07222,2695,6768],[46.6873,8.07171,2695,6810],[46.68714,8.07126,2692,6852],[46.68683,8.07089,2695,6898],[46.68662,8.07042,2683,6944],[46.68659,8.06986,2669,6990],[46.68644,8.06929,2665,7037],[46.68626,8.06887,2658,7080],[46.68605,8.06838,2651,7125],[46.68586,8.06796,2645,7166],[46.68569,8.0675,2639,7210],[46.6854,8.06711,2628,7256],[46.68508,8.06679,2617,7301],[46.68484,8.06643,2604,7346],[46.68488,8.06594,2595,7390],[46.68485,8.06539,2592,7437],[46.68458,8.06537,2590,7481],[46.68432,8.06495,2581,7527],[46.68404,8.06464,2572,7571],[46.68376,8.06426,2564,7615],[46.68363,8.06374,2560,7660],[46.6834,8.06332,2556,7704],[46.68318,8.06289,2549,7746],[46.68304,8.06235,2547,7792],[46.68282,8.06189,2540,7838],[46.68253,8.06155,2533,7880],[46.68226,8.0611,2528,7928],[46.68198,8.06075,2520,7973],[46.68194,8.06024,2507,8016],[46.68204,8.05967,2500,8064],[46.6822,8.05915,2498,8110],[46.68205,8.0586,2495,8158],[46.68187,8.058,2489,8210],[46.68168,8.05752,2485,8255],[46.68138,8.05715,2481,8301],[46.68105,8.05709,2480,8346],[46.68079,8.05672,2481,8393],[46.68058,8.05642,2483,8439],[46.68032,8.05602,2476,8486],[46.68009,8.05557,2471,8532],[46.67985,8.05511,2473,8577],[46.67966,8.05456,2466,8625],[46.67951,8.05402,2461,8673],[46.67941,8.05356,2452,8715],[46.67937,8.05297,2446,8763],[46.67927,8.05241,2438,8810],[46.67913,8.05192,2432,8853],[46.67891,8.05146,2424,8899],[46.6788,8.05095,2418,8942],[46.67861,8.05042,2410,8988],[46.6785,8.04988,2402,9033],[46.67827,8.0494,2396,9083],[46.67808,8.04886,2390,9131],[46.67777,8.04848,2387,9179],[46.67745,8.04809,2382,9227],[46.67725,8.04759,2373,9275],[46.67713,8.04702,2369,9321],[46.67697,8.04643,2364,9371],[46.67671,8.04593,2358,9420],[46.67655,8.0454,2350,9468],[46.67632,8.04497,2347,9516],[46.67618,8.04464,2346,9564],[46.67608,8.04414,2338,9612],[46.67589,8.04359,2337,9660],[46.67572,8.04314,2341,9703],[46.67572,8.04257,2342,9747],[46.6758,8.04205,2344,9791],[46.67579,8.04147,2350,9838],[46.67559,8.04108,2355,9883],[46.67531,8.04075,2361,9926],[46.67504,8.04044,2379,9970],[46.67495,8.03994,2390,10010],[46.67502,8.03939,2403,10054],[46.67482,8.03923,2399,10102],[46.67465,8.03878,2390,10144],[46.67441,8.03853,2375,10188],[46.67424,8.03807,2364,10231],[46.67415,8.03749,2361,10277],[46.67395,8.03705,2350,10322],[46.67403,8.03646,2345,10372],[46.67393,8.03586,2344,10421],[46.67386,8.03534,2343,10466],[46.67397,8.0348,2348,10512],[46.67404,8.03425,2359,10555],[46.67412,8.0337,2362,10600],[46.67411,8.03314,2366,10644],[46.67403,8.03261,2373,10691],[46.67392,8.03204,2376,10738],[46.67385,8.03148,2383,10782],[46.67385,8.03091,2388,10826],[46.67401,8.03034,2389,10874],[46.67423,8.0298,2387,10923],[46.67435,8.02926,2391,10968],[46.67439,8.02871,2394,11013],[46.67437,8.02812,2398,11059],[46.67435,8.02752,2403,11105],[46.67419,8.02701,2408,11149],[46.67415,8.02643,2413,11194],[46.67413,8.02587,2417,11238],[46.67393,8.0254,2417,11284],[46.67363,8.02509,2411,11327],[46.6733,8.02481,2404,11372],[46.67297,8.02444,2399,11419],[46.67276,8.02397,2395,11463],[46.67241,8.02419,2393,11507],[46.67207,8.02449,2384,11553],[46.67171,8.02472,2376,11599],[46.67133,8.02488,2372,11646],[46.67105,8.02521,2359,11688],[46.67076,8.02555,2350,11733],[46.67045,8.02575,2334,11775],[46.67023,8.02617,2323,11818],[46.67009,8.02665,2311,11863],[46.66996,8.0272,2303,11910],[46.66973,8.02768,2302,11956],[46.6695,8.02818,2303,12003],[46.6693,8.02871,2301,12051],[46.66919,8.02924,2294,12094],[46.66892,8.0297,2286,12142],[46.66879,8.03029,2283,12190],[46.66854,8.03081,2284,12240],[46.66855,8.03145,2280,12290],[46.66847,8.03214,2277,12345],[46.66839,8.03284,2274,12399],[46.66827,8.03349,2271,12451],[46.66811,8.03416,2266,12505],[46.668,8.03482,2265,12559],[46.66787,8.03545,2265,12613],[46.66779,8.03608,2262,12664],[46.6676,8.03669,2264,12716],[46.66763,8.03734,2262,12767],[46.6675,8.03794,2262,12815],[46.66747,8.03851,2258,12861],[46.66743,8.03907,2259,12907],[46.66734,8.03964,2258,12954],[46.66718,8.04022,2262,13002],[46.66703,8.04081,2261,13052],[46.6669,8.04145,2262,13103],[46.66703,8.04205,2266,13152],[46.66712,8.04266,2265,13201],[46.66703,8.04331,2265,13252],[46.66685,8.04392,2266,13304],[46.66706,8.04447,2269,13353],[46.66731,8.04506,2272,13407],[46.6671,8.04554,2276,13461],[46.66664,8.04564,2276,13514],[46.66617,8.04578,2277,13567],[46.66582,8.04622,2275,13620],[46.6657,8.04685,2271,13670],[46.66543,8.04739,2272,13723],[46.66508,8.04786,2271,13777],[46.6647,8.04822,2271,13828],[46.66462,8.04888,2264,13880],[46.66445,8.04927,2256,13930],[46.66423,8.04884,2248,13974],[46.66391,8.04848,2236,14019],[46.66349,8.04839,2229,14068],[46.6632,8.0488,2228,14116],[46.66311,8.04933,2227,14162],[46.66298,8.04995,2223,14212],[46.66277,8.05049,2216,14260],[46.66254,8.05103,2209,14310],[46.66226,8.05145,2204,14357],[46.66192,8.05176,2196,14403],[46.66151,8.05177,2188,14450],[46.66143,8.05223,2179,14500],[46.66118,8.05275,2173,14551],[46.66089,8.05323,2172,14599],[46.66071,8.05384,2172,14652],[46.66035,8.05402,2170,14700],[46.6602,8.05389,2171,14721]];const END_LABEL='';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">First</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Wildgärst, 2891 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+</body>
+</html>
