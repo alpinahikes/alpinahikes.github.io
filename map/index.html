@@ -38,7 +38,11 @@ a{color:inherit}
 .pop a{color:#d8432a;font-weight:600}
 .pin{width:16px;height:16px;border-radius:50%;background:var(--glow);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 @media(max-width:760px){body{overflow:auto;height:auto}.app{display:flex;flex-direction:column}#map{height:62svh;order:-1}.side{border:0;overflow:visible}}
+.item[hidden]{display:none}
+.side .fbox{margin:0 14px 12px}
+.side .empty{margin:0 18px}
 </style>
+<link rel="stylesheet" href="../assets/filters.css">
 </head>
 <body>
 <nav class="nav" aria-label="Site">
@@ -49,12 +53,15 @@ a{color:inherit}
   <aside class="side">
     <h1>Map</h1>
     <p class="sub" id="sub">Every hike, with its route.</p>
+    <div id="filters"></div>
+    <p class="empty" id="f-empty" hidden>No hikes match these filters.</p>
     <ul class="list" id="list"></ul>
   </aside>
   <div id="map" role="region" aria-label="Map of all hikes"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="hikes.js"></script>
+<script src="../assets/filters.js"></script>
 <script>
 {
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -77,12 +84,18 @@ HIKES.forEach(h=>{
 const hi=(h,v)=>{h.g.eachLayer(l=>{if(l.setStyle&&l.options.color=='#ff5b3e')l.setStyle({weight:v?6:4})});rows[h.slug].classList.toggle('on',v||on==h)};
 const sel=(h,fly)=>{if(on&&on!=h)rows[on.slug].classList.remove('on');on=h;rows[h.slug].classList.add('on');
   if(fly)map.flyToBounds(h.g.getBounds(),{padding:[40,40],maxZoom:14,duration:.8});h.g.openPopup(h.pts[0]);rows[h.slug].scrollIntoView({block:'nearest'})};
-document.getElementById('list').innerHTML=HIKES.map(h=>`<li class="item" tabindex="0" data-s="${esc(h.slug)}"><img src="../hikes/${esc(h.slug)}/img/card.jpg" alt="" loading="lazy"><div><h2>${esc(h.name)}</h2><div class="m">${esc(meta(h))}</div><div class="s">${esc(stat(h))}</div></div></li>`).join('');
+document.getElementById('list').innerHTML=HIKES.map(h=>`<li class="item" tabindex="0" data-s="${esc(h.slug)}" data-country="${esc(h.country)}" data-region="${esc(h.region)}" data-sac="${esc(h.sac)}" data-gain="${h.gain}"><img src="../hikes/${esc(h.slug)}/img/card.jpg" alt="" loading="lazy"><div><h2>${esc(h.name)}</h2><div class="m">${esc(meta(h))}</div><div class="s">${esc(stat(h))}</div></div></li>`).join('');
 document.querySelectorAll('.item').forEach(el=>{const h=HIKES.find(x=>x.slug==el.dataset.s);rows[h.slug]=el;
   el.onmouseenter=()=>hi(h,true);el.onmouseleave=()=>hi(h,false);
   el.onclick=()=>sel(h,true);el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();sel(h,true)}}});
 document.getElementById('sub').textContent=HIKES.length+' hikes, with their routes. Pick one to zoom in.';
-map.fitBounds(all.getBounds(),{padding:[30,30]});
+let first=true;
+initFilters([...document.querySelectorAll('.item')],vis=>{
+  const keep=new Set(vis.map(el=>el.dataset.s));all.clearLayers();
+  HIKES.forEach(h=>{if(keep.has(h.slug))all.addLayer(h.g)});
+  if(on&&!keep.has(on.slug)){map.closePopup();on=null}
+  if(keep.size)map.fitBounds(all.getBounds(),{padding:[30,30],maxZoom:13,animate:!first});first=false;
+});
 }
 </script>
 </body>
