@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piz Boè</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map:not(.lf) svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+.map.lf{aspect-ratio:1/1;overflow:hidden;z-index:0}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-container{font:14px/1.4 Barlow,sans-serif}
+.leaflet-tooltip.lbl{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px "Barlow Condensed",sans-serif;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.prof{cursor:crosshair}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Route</a></li><li><a href="../../#map">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Hike #14 · Dolomites, Italy · 18 July 2026</p>
+    <h1>Piz Boè</h1>
+    <p>An early climb from the Forcella Pordoi Hut to Piz Boè, the highest point of the Sella, and down to the Sass Pordoi cable car.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T3</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">5.8 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 430 m</div><div class="lab">Ascent (↓ 330 m)</div></div>
+    <div><div class="num">3152 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">3 h 40</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Traverse</div><div class="lab">Forcella Pordoi Hut to Sass Pordoi</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Morning on Piz Boè</h2>
+      <div class="prose">
+        <p>On the last day of our Sella tour we left the Forcella Pordoi Hut early, while the sun was still low.</p>
+        <p>The path climbs over rock and scree, with a few cables on the steeper steps. Near the top the small Capanna Fassa sits right on the summit rocks.</p>
+        <p>Piz Boè, at 3152 m, is the highest point of the Sella, and the view goes round the whole Dolomites. After a long break among the summit crowd we went back down and over to the Sass Pordoi for the cable car.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.instagram.com/alpinahikes/" aria-label="Watch the reel on Instagram">
+        <img src="img/video.jpg" alt="Piz Boè">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The reel from this day, on Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 430 m of climbing on a marked path with a few cables. T3+: a sure foot is enough in dry weather, but the summit is above 3000 m, so watch the weather and start early in summer, before the afternoon storms.</p>
+        </div>
+        <a class="dl" href="2026-07-18_Piz-Boe.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for Italy: a Tabacco 1:25 000 hiking map of the Sella group), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Setting off towards Piz Boè" loading="lazy"><figcaption>Setting off towards Piz Boè</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="Cables on the steeper steps" loading="lazy"><figcaption>Cables on the steeper steps</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Rock and scree" loading="lazy"><figcaption>Rock and scree</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="The Capanna Fassa on the summit" loading="lazy"><figcaption>The Capanna Fassa on the summit</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="At the top of Piz Boè" loading="lazy"><figcaption>At the top of Piz Boè</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="Steps on the way down" loading="lazy"><figcaption>Steps on the way down</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>From the Pordoi Pass, the Sass Pordoi cable car brings you up close to the Forcella Pordoi Hut, and takes you back down.</p></div>
+      <div><h3>Season</h3><p>July to September. The summit can have snow outside the high season.</p></div>
+      <div><h3>Water and food</h3><p>The Capanna Fassa on the summit, and the huts at the Forcella Pordoi and the Sass Pordoi.</p></div>
+      <div><h3>Good to know</h3><p>Very popular on summer days. An early start means fewer people and calmer weather.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[46.50188,11.81276,2850,0],[46.5019,11.81301,2851,19],[46.50196,11.81326,2851,40],[46.50201,11.81352,2851,61],[46.50194,11.81374,2850,79],[46.50189,11.814,2849,100],[46.5018,11.81422,2847,121],[46.5017,11.81441,2846,139],[46.50167,11.81462,2842,157],[46.50166,11.81488,2841,177],[46.50169,11.81512,2842,197],[46.50169,11.81536,2843,215],[46.50169,11.81562,2844,235],[46.50162,11.81583,2843,253],[46.50158,11.81605,2840,271],[46.50156,11.81631,2840,292],[46.50152,11.81653,2838,309],[46.50151,11.81677,2837,327],[46.50148,11.81704,2835,349],[46.50147,11.81727,2836,366],[46.50146,11.81751,2835,385],[46.50142,11.81774,2835,403],[46.50142,11.81799,2835,422],[46.50148,11.81827,2835,445],[46.50154,11.81848,2835,463],[46.50154,11.81866,2838,479],[46.50156,11.81884,2840,494],[46.50152,11.81903,2844,512],[46.50144,11.81922,2850,529],[46.50143,11.8194,2852,547],[46.50134,11.81946,2855,565],[46.50148,11.8195,2858,584],[46.50133,11.81958,2860,602],[46.50125,11.81975,2867,618],[46.50135,11.81992,2875,637],[46.50156,11.81996,2875,660],[46.5017,11.81996,2880,678],[46.5018,11.82015,2881,697],[46.50195,11.82023,2882,715],[46.50212,11.82031,2884,735],[46.50225,11.82029,2885,750],[46.50239,11.82033,2888,766],[46.5025,11.82045,2891,782],[46.50264,11.82059,2892,803],[46.50272,11.8208,2892,821],[46.5028,11.82103,2892,841],[46.50282,11.82126,2891,860],[46.50289,11.82147,2890,878],[46.50301,11.82159,2890,895],[46.50317,11.82162,2891,913],[46.50328,11.82176,2893,929],[46.50338,11.8219,2895,945],[46.50348,11.8221,2894,964],[46.50361,11.82224,2894,983],[46.50376,11.82233,2893,1001],[46.5039,11.82237,2895,1019],[46.50405,11.82233,2897,1036],[46.50421,11.82225,2899,1055],[46.50436,11.82225,2902,1074],[46.50448,11.82215,2903,1090],[46.5046,11.82199,2905,1108],[46.50474,11.8219,2908,1126],[46.50477,11.822,2912,1142],[46.50467,11.82219,2914,1161],[46.50473,11.82234,2917,1177],[46.50482,11.82249,2919,1195],[46.50491,11.82271,2922,1215],[46.50501,11.82285,2922,1231],[46.50511,11.823,2923,1247],[46.5052,11.82315,2924,1264],[46.5053,11.82332,2926,1281],[46.5054,11.82347,2927,1297],[46.5055,11.82365,2926,1316],[46.50558,11.82383,2928,1332],[46.50568,11.82398,2929,1348],[46.50581,11.8241,2933,1365],[46.50591,11.82422,2936,1382],[46.50593,11.82436,2940,1400],[46.50602,11.82454,2952,1421],[46.50619,11.82462,2952,1441],[46.50621,11.82479,2956,1457],[46.50625,11.82504,2969,1479],[46.50638,11.82515,2971,1498],[46.50651,11.82521,2976,1516],[46.50663,11.82526,2979,1536],[46.50671,11.82539,2982,1552],[46.50681,11.82556,2986,1569],[46.50696,11.82567,2988,1588],[46.50708,11.82577,2991,1604],[46.5072,11.82588,2995,1620],[46.50729,11.82603,2999,1637],[46.50717,11.82616,3012,1655],[46.50712,11.82643,3024,1680],[46.50722,11.82655,3027,1698],[46.5074,11.82668,3033,1720],[46.50737,11.82682,3042,1735],[46.50748,11.82696,3054,1754],[46.50757,11.82703,3058,1773],[46.50759,11.82718,3062,1790],[46.50765,11.8273,3066,1806],[46.50779,11.82744,3078,1827],[46.50792,11.8276,3087,1845],[46.50794,11.8278,3101,1864],[46.50795,11.82801,3104,1883],[46.508,11.8282,3107,1900],[46.50807,11.82805,3117,1918],[46.50819,11.82807,3123,1933],[46.50827,11.8281,3128,1950],[46.50835,11.8282,3134,1968],[46.50852,11.82832,3139,1991],[46.50866,11.82827,3143,2007],[46.5088,11.82827,3147,2023],[46.50894,11.82831,3149,2041],[46.50905,11.82826,3159,2056],[46.50915,11.82824,3154,2074],[46.50928,11.8282,3150,2090],[46.50944,11.82816,3146,2108],[46.50956,11.82804,3145,2125],[46.5097,11.82796,3130,2142],[46.50986,11.8278,3128,2164],[46.51,11.8277,3114,2183],[46.51011,11.82756,3111,2200],[46.51032,11.82737,3100,2227],[46.5103,11.82721,3093,2245],[46.51035,11.82703,3079,2263],[46.51048,11.82685,3077,2283],[46.51058,11.82669,3069,2302],[46.51069,11.82656,3065,2318],[46.51079,11.82637,3056,2337],[46.51091,11.82624,3051,2355],[46.51087,11.82608,3046,2371],[46.511,11.82599,3041,2388],[46.51104,11.82582,3037,2404],[46.51112,11.82586,3031,2421],[46.5112,11.82591,3019,2439],[46.51127,11.82576,3013,2456],[46.51128,11.82557,3002,2477],[46.51144,11.82557,2996,2494],[46.51144,11.82533,2983,2513],[46.51143,11.82509,2979,2534],[46.51157,11.82494,2971,2554],[46.5116,11.82475,2963,2573],[46.51169,11.82467,2956,2593],[46.51185,11.82471,2950,2611],[46.51203,11.82479,2942,2632],[46.51216,11.82484,2936,2649],[46.5123,11.82495,2932,2667],[46.51245,11.82496,2926,2683],[46.51258,11.82486,2922,2700],[46.51265,11.82476,2918,2717],[46.51278,11.82474,2915,2734],[46.51286,11.82464,2912,2751],[46.51299,11.82462,2908,2767],[46.51313,11.82452,2906,2784],[46.51326,11.82449,2904,2800],[46.51328,11.82407,2893,2836],[46.51314,11.82393,2894,2856],[46.51307,11.82371,2893,2875],[46.51303,11.8235,2893,2893],[46.51292,11.82344,2898,2910],[46.51283,11.82327,2901,2927],[46.51278,11.82308,2901,2944],[46.51266,11.82291,2903,2962],[46.5125,11.82279,2903,2983],[46.51236,11.82268,2903,3001],[46.5122,11.82266,2904,3019],[46.51202,11.82271,2904,3040],[46.51182,11.82278,2903,3062],[46.51166,11.82291,2903,3083],[46.51151,11.82294,2903,3101],[46.51136,11.82303,2901,3119],[46.51119,11.82306,2900,3140],[46.51104,11.82315,2898,3158],[46.51089,11.82324,2897,3177],[46.51075,11.82333,2895,3194],[46.51064,11.82334,2893,3210],[46.5105,11.82348,2891,3229],[46.51036,11.82362,2890,3248],[46.51026,11.82381,2889,3267],[46.51013,11.82391,2887,3284],[46.50997,11.82401,2884,3304],[46.50983,11.82403,2884,3320],[46.50968,11.82408,2884,3338],[46.5095,11.82414,2882,3359],[46.50933,11.82413,2883,3379],[46.50918,11.82418,2883,3396],[46.50904,11.82415,2882,3413],[46.50896,11.82399,2882,3431],[46.50882,11.82388,2881,3448],[46.50868,11.82379,2883,3466],[46.50854,11.82372,2883,3483],[46.50839,11.82362,2884,3502],[46.50827,11.8235,2886,3519],[46.50815,11.82335,2888,3537],[46.50804,11.82321,2888,3554],[46.50791,11.82307,2889,3572],[46.50783,11.8229,2890,3588],[46.50775,11.82269,2891,3607],[46.50772,11.82249,2893,3625],[46.50762,11.82241,2892,3643],[46.50764,11.82218,2894,3661],[46.50763,11.82196,2896,3679],[46.50767,11.82174,2898,3697],[46.50768,11.82152,2896,3715],[46.50759,11.82131,2897,3734],[46.50749,11.82115,2898,3751],[46.50737,11.821,2897,3769],[46.5073,11.82082,2896,3787],[46.5072,11.82067,2895,3805],[46.50708,11.82055,2895,3821],[46.50694,11.82055,2896,3838],[46.50678,11.82052,2897,3856],[46.50663,11.82047,2897,3874],[46.50647,11.82038,2897,3893],[46.50633,11.82032,2897,3910],[46.50618,11.82021,2898,3929],[46.50602,11.82014,2898,3948],[46.50588,11.82006,2898,3965],[46.50572,11.82002,2899,3983],[46.50556,11.82008,2898,4002],[46.50541,11.82011,2899,4020],[46.50528,11.82003,2897,4037],[46.50515,11.82013,2893,4054],[46.50503,11.82022,2891,4072],[46.50489,11.82017,2887,4089],[46.50477,11.82023,2884,4105],[46.50462,11.82036,2881,4125],[46.50452,11.82038,2879,4143],[46.5044,11.82043,2874,4161],[46.50427,11.82029,2873,4179],[46.50412,11.82021,2874,4198],[46.50398,11.82012,2874,4217],[46.50382,11.82003,2875,4236],[46.50365,11.81994,2875,4256],[46.50351,11.81989,2876,4274],[46.5034,11.81973,2876,4291],[46.50328,11.81957,2876,4310],[46.50313,11.81948,2876,4328],[46.50301,11.81946,2875,4346],[46.50286,11.81936,2873,4365],[46.50272,11.81935,2870,4380],[46.50258,11.81936,2868,4397],[46.50245,11.81931,2866,4413],[46.50227,11.81933,2859,4433],[46.50211,11.8193,2857,4452],[46.50197,11.81924,2854,4469],[46.50185,11.81911,2851,4485],[46.50176,11.8189,2849,4505],[46.50179,11.81871,2850,4523],[46.50188,11.8187,2851,4541],[46.50172,11.81864,2850,4561],[46.50157,11.81866,2849,4579],[46.50156,11.81843,2847,4597],[46.50147,11.81822,2845,4617],[46.50142,11.81799,2846,4636],[46.5014,11.81773,2846,4656],[46.50142,11.81747,2846,4676],[46.50144,11.81722,2845,4696],[46.50146,11.81701,2846,4712],[46.5015,11.81675,2846,4734],[46.50151,11.81649,2847,4754],[46.50156,11.81626,2850,4772],[46.50159,11.81601,2850,4792],[46.50163,11.81579,2852,4810],[46.50169,11.81561,2854,4826],[46.50169,11.81536,2854,4845],[46.50169,11.81512,2854,4864],[46.50168,11.81489,2852,4881],[46.50172,11.81464,2851,4901],[46.50178,11.81443,2853,4919],[46.50187,11.81427,2856,4935],[46.50195,11.81409,2856,4952],[46.50196,11.81387,2857,4970],[46.50201,11.81366,2858,4987],[46.50204,11.81343,2859,5005],[46.50196,11.81319,2859,5025],[46.50189,11.81297,2859,5044],[46.50186,11.81274,2859,5063],[46.50181,11.8125,2858,5082],[46.5018,11.81226,2859,5101],[46.5019,11.81211,2865,5119],[46.50205,11.8121,2868,5137],[46.50218,11.81215,2871,5154],[46.50223,11.81203,2875,5171],[46.50227,11.81189,2880,5187],[46.50242,11.81182,2881,5205],[46.50254,11.81166,2884,5222],[46.50267,11.81169,2888,5239],[46.5028,11.81178,2889,5255],[46.5029,11.81166,2893,5271],[46.50285,11.81142,2895,5291],[46.50288,11.81121,2897,5307],[46.50294,11.81105,2901,5323],[46.50294,11.81083,2907,5342],[46.50285,11.81067,2910,5358],[46.50275,11.81052,2914,5374],[46.50265,11.81036,2917,5391],[46.50257,11.81023,2919,5408],[46.50243,11.81016,2921,5424],[46.50233,11.80999,2922,5442],[46.50224,11.80982,2924,5458],[46.50215,11.80965,2925,5475],[46.50205,11.80946,2927,5493],[46.50192,11.80935,2929,5510],[46.5018,11.80921,2929,5528],[46.50166,11.80909,2930,5545],[46.50152,11.80892,2931,5566],[46.50138,11.80875,2931,5586],[46.5014,11.80853,2932,5604],[46.50136,11.80829,2933,5624],[46.50124,11.80816,2935,5640],[46.50111,11.80802,2937,5658],[46.50097,11.80799,2939,5677],[46.50103,11.8082,2942,5695],[46.50098,11.8083,2942,5714],[46.50085,11.80814,2944,5733],[46.5008,11.80811,2945,5752],[46.5008,11.80831,2947,5768],[46.50068,11.80823,2949,5785],[46.50058,11.80807,2952,5802],[46.50053,11.80802,2954,5810]];window.__T=T;const END_LABEL='Sass Pordoi';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  if(map.dataset.lf)return;
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Forcella Pordoi Hut</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Piz Boè, 3152 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+if(window.L){
+const T=window.__T,el=document.getElementById('map'),prof=document.getElementById('prof');
+el.dataset.lf=1;el.innerHTML='';el.classList.add('lf');el.removeAttribute('role');el.setAttribute('aria-label','Topographic map of the route');
+const m=L.map(el,{scrollWheelZoom:false});m.attributionControl.setPrefix(false);
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+m.on('focus click',()=>m.scrollWheelZoom.enable());m.on('blur mouseout',()=>m.scrollWheelZoom.disable());
+const pts=T.map(p=>[p[0],p[1]]);
+L.polyline(pts,{color:'#fff',weight:7,opacity:.9}).addTo(m);
+const line=L.polyline(pts,{color:'#ff5b3e',weight:4}).addTo(m);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]),last=T[T.length-1];
+L.circleMarker(pts[0],{radius:7,color:'#16191d',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip("Forcella Pordoi Hut",{permanent:true,direction:'left',className:'lbl',offset:[-8,0]});
+const END_LABEL="Sass Pordoi";
+if(END_LABEL)L.circleMarker([last[0],last[1]],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1}).addTo(m).bindTooltip(END_LABEL,{permanent:true,direction:'right',className:'lbl',offset:[8,0]});
+L.circleMarker([hi[0],hi[1]],{radius:8,color:'#fff',weight:3,fillColor:'#ff5b3e',fillOpacity:1}).addTo(m).bindTooltip("Piz Boè, 3152 m",{permanent:true,direction:'top',className:'lbl',offset:[0,-8]});
+m.fitBounds(line.getBounds(),{padding:[40,40]});
+new ResizeObserver(()=>m.invalidateSize()).observe(el);
+const dot=L.circleMarker(pts[0],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1});
+const D=last[3];
+prof.addEventListener('pointermove',e=>{const r=prof.getBoundingClientRect(),d=Math.max(0,Math.min(1,(e.clientX-r.left-48)/(r.width-64)))*D;
+  let b=T[0];for(const p of T){if(Math.abs(p[3]-d)<Math.abs(b[3]-d))b=p}dot.setLatLng([b[0],b[1]]).addTo(m)});
+prof.addEventListener('pointerleave',()=>dot.remove());
+}
+</script>
+</body>
+</html>

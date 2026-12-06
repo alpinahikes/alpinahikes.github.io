@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pizol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map:not(.lf) svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+.map.lf{aspect-ratio:1/1;overflow:hidden;z-index:0}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-container{font:14px/1.4 Barlow,sans-serif}
+.leaflet-tooltip.lbl{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px "Barlow Condensed",sans-serif;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.prof{cursor:crosshair}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Route</a></li><li><a href="../../#map">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Hike #15 · Heidiland, Switzerland · 25 July 2026</p>
+    <h1>Pizol</h1>
+    <p>A loop from the Pizolhütte past turquoise mountain lakes and over rocky ground to the Pizol summit, at 2844 m.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T4</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">9.5 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 700 m</div><div class="lab">Ascent (↓ 700 m)</div></div>
+    <div><div class="num">2844 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">5 h 10</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Loop</div><div class="lab">Pizolhütte and back</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Lakes and rock on the Pizol</h2>
+      <div class="prose">
+        <p>We started at the Pizolhütte, high above the Rhine valley, on a clear summer morning.</p>
+        <p>The path climbs a green slope and then reaches a string of mountain lakes, deep blue against the grey rock. Above them the ground becomes rough and stony.</p>
+        <p>The last part to the top follows a rocky ridge with some exposure. The Pizol, at 2844 m, has a cross and a wide view over eastern Switzerland. We came back on a loop to the hut.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.instagram.com/alpinahikes/" aria-label="Watch the reel on Instagram">
+        <img src="img/video.jpg" alt="Pizol">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The reel from this day, on Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 700 m up and down. The lower part is an easy mountain path; the summit ridge is rocky and exposed and needs your hands in places. T4: sure-footed and free from vertigo, and only in dry weather.</p>
+        </div>
+        <a class="dl" href="2026-07-25_Pizol.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for Switzerland: <a href="https://map.geo.admin.ch">swisstopo</a>), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Up the green slope" loading="lazy"><figcaption>Up the green slope</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="A turquoise lake" loading="lazy"><figcaption>A turquoise lake</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Rough, stony ground" loading="lazy"><figcaption>Rough, stony ground</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="Onto the ridge" loading="lazy"><figcaption>Onto the ridge</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="Signposts on the ridge" loading="lazy"><figcaption>Signposts on the ridge</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="The view from near the top" loading="lazy"><figcaption>The view from near the top</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>Lifts from Wangs or Bad Ragaz take you up towards the Pizolhütte. Check the summer timetable.</p></div>
+      <div><h3>Season</h3><p>July to September, once the ridge is free of snow.</p></div>
+      <div><h3>Water and food</h3><p>The Pizolhütte serves food. Nothing higher up.</p></div>
+      <div><h3>Good to know</h3><p>The lakes are popular; the summit ridge is much quieter.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[46.97897,9.41667,2234,0],[46.97881,9.41634,2231,32],[46.97869,9.41549,2234,101],[46.97857,9.41464,2235,170],[46.97885,9.41403,2243,227],[46.97924,9.41361,2250,282],[46.97921,9.41285,2257,344],[46.97908,9.41225,2264,392],[46.9788,9.41157,2267,456],[46.97843,9.41088,2265,526],[46.97808,9.41029,2272,586],[46.97777,9.4097,2281,642],[46.97762,9.40898,2287,702],[46.9773,9.40856,2292,751],[46.97701,9.40785,2293,815],[46.97674,9.40735,2291,867],[46.97648,9.40676,2288,922],[46.97614,9.40636,2284,975],[46.97565,9.40604,2285,1035],[46.97519,9.40577,2282,1092],[46.97469,9.40555,2283,1154],[46.97443,9.40583,2291,1195],[46.97428,9.40541,2298,1233],[46.97419,9.40499,2307,1269],[46.97403,9.40467,2314,1302],[46.97392,9.40421,2322,1342],[46.97382,9.40379,2332,1378],[46.97367,9.40333,2338,1418],[46.97371,9.40306,2348,1443],[46.97346,9.40274,2355,1482],[46.9733,9.40255,2363,1511],[46.97313,9.40234,2370,1550],[46.97323,9.40221,2378,1575],[46.97301,9.40194,2387,1607],[46.973,9.40176,2396,1638],[46.97336,9.40164,2402,1680],[46.97301,9.40146,2410,1723],[46.9727,9.40123,2416,1763],[46.97275,9.40106,2424,1803],[46.97312,9.40105,2430,1845],[46.97333,9.40096,2436,1877],[46.97308,9.40072,2443,1914],[46.97284,9.40048,2452,1947],[46.97272,9.40029,2460,1968],[46.97253,9.4,2469,2008],[46.97225,9.39955,2476,2054],[46.97204,9.39908,2483,2098],[46.97182,9.39861,2492,2143],[46.97165,9.39802,2495,2195],[46.97138,9.39776,2494,2235],[46.97128,9.39771,2488,2249],[46.97104,9.39765,2488,2277],[46.97073,9.39754,2484,2313],[46.97039,9.39754,2485,2356],[46.96705,9.39495,2475,2779],[46.96699,9.39486,2476,2788],[46.96673,9.39479,2480,2819],[46.96632,9.39488,2481,2870],[46.96597,9.3951,2486,2917],[46.96593,9.39507,2487,2925],[46.96558,9.39506,2495,2970],[46.96527,9.39491,2502,3012],[46.96511,9.39473,2505,3036],[46.96507,9.39459,2506,3048],[46.96484,9.39444,2515,3083],[46.96463,9.39443,2525,3111],[46.96437,9.39423,2532,3154],[46.96415,9.39395,2541,3189],[46.96393,9.39354,2548,3230],[46.96362,9.39338,2554,3270],[46.96343,9.39327,2556,3292],[46.96306,9.39313,2557,3336],[46.96272,9.3931,2563,3381],[46.96244,9.39321,2572,3420],[46.96218,9.39325,2580,3459],[46.96197,9.39322,2586,3532],[46.96196,9.39327,2586,3536],[46.96172,9.39314,2591,3568],[46.96136,9.39296,2599,3613],[46.96104,9.39276,2607,3655],[46.96068,9.39246,2615,3703],[46.96041,9.39206,2622,3748],[46.96037,9.39177,2623,3772],[46.96031,9.39145,2630,3798],[46.96031,9.39145,2631,3798],[46.96012,9.39114,2638,3832],[46.95998,9.39115,2648,3851],[46.95993,9.39111,2656,3857],[46.95989,9.39111,2661,3862],[46.95975,9.391,2667,3889],[46.9597,9.39095,2671,3897],[46.95967,9.39121,2678,3920],[46.95955,9.39125,2688,3934],[46.95955,9.39125,2690,3934],[46.95935,9.39153,2698,3967],[46.9593,9.39178,2704,3988],[46.95918,9.39156,2703,4010],[46.95916,9.39141,2704,4022],[46.95916,9.39141,2705,4022],[46.95901,9.3912,2708,4045],[46.9588,9.39107,2714,4074],[46.95857,9.39096,2720,4102],[46.95837,9.39074,2721,4130],[46.95827,9.39062,2730,4146],[46.95823,9.39058,2738,4151],[46.95809,9.39041,2744,4172],[46.95809,9.39041,2744,4172],[46.95809,9.39041,2744,4172],[46.95794,9.39038,2747,4190],[46.95793,9.39035,2749,4192],[46.9579,9.39029,2754,4200],[46.9579,9.39029,2756,4200],[46.95784,9.39022,2759,4208],[46.95774,9.38998,2766,4231],[46.95771,9.38976,2775,4250],[46.95772,9.38966,2780,4259],[46.95775,9.38943,2783,4280],[46.95771,9.38933,2789,4289],[46.95767,9.38928,2796,4297],[46.95762,9.38927,2799,4303],[46.95762,9.38927,2801,4303],[46.95762,9.38927,2802,4303],[46.95762,9.38927,2802,4303],[46.95762,9.38927,2804,4303],[46.95762,9.38927,2805,4303],[46.95761,9.38925,2805,4306],[46.95757,9.38912,2808,4317],[46.95761,9.38909,2811,4324],[46.95761,9.38902,2809,4330],[46.95761,9.38902,2809,4330],[46.95764,9.38886,2807,4342],[46.95764,9.38886,2806,4342],[46.95765,9.38884,2807,4344],[46.95767,9.38882,2805,4347],[46.95767,9.38882,2806,4347],[46.95768,9.38869,2806,4356],[46.95768,9.38869,2806,4356],[46.95768,9.38869,2796,4356],[46.95768,9.38869,2796,4356],[46.95819,9.38733,2796,4474],[46.95819,9.38733,2796,4474],[46.95819,9.38733,2796,4474],[46.95821,9.38733,2797,4477],[46.95821,9.38727,2798,4481],[46.95827,9.3872,2803,4492],[46.95827,9.3872,2803,4492],[46.9584,9.38712,2812,4516],[46.95864,9.38672,2818,4558],[46.95873,9.38673,2825,4570],[46.95892,9.38673,2825,4595],[46.95895,9.3867,2826,4600],[46.95912,9.38659,2833,4623],[46.95916,9.38665,2842,4630],[46.95917,9.38669,2843,4638],[46.95908,9.38662,2837,4649],[46.959,9.3866,2831,4660],[46.95893,9.38667,2828,4669],[46.95879,9.38672,2828,4687],[46.95875,9.38671,2826,4692],[46.95875,9.38671,2826,4692],[46.9587,9.38671,2822,4699],[46.95867,9.38671,2820,4702],[46.95851,9.38702,2815,4734],[46.95848,9.38706,2813,4739],[46.95831,9.38719,2805,4767],[46.95822,9.3873,2798,4787],[46.95813,9.38751,2792,4807],[46.95812,9.38754,2792,4810],[46.95806,9.38788,2794,4837],[46.95804,9.38808,2797,4853],[46.958,9.38811,2803,4866],[46.95792,9.38846,2807,4896],[46.95782,9.38862,2811,4913],[46.95778,9.38858,2808,4919],[46.95775,9.38856,2807,4924],[46.95772,9.38855,2807,4928],[46.95769,9.38859,2805,4934],[46.95768,9.38878,2805,4949],[46.95769,9.3888,2806,4952],[46.9577,9.38883,2805,4955],[46.95767,9.3889,2807,4962],[46.95766,9.38893,2809,4964],[46.95761,9.38915,2810,4982],[46.95759,9.38919,2806,4989],[46.95763,9.38926,2806,4995],[46.95765,9.3893,2801,5000],[46.95768,9.38934,2796,5005],[46.95775,9.38938,2791,5017],[46.95774,9.38965,2785,5040],[46.95773,9.38975,2781,5053],[46.95777,9.39002,2772,5075],[46.9578,9.39022,2766,5090],[46.95781,9.39021,2762,5102],[46.95786,9.39024,2759,5116],[46.95787,9.39028,2758,5119],[46.95788,9.39031,2756,5122],[46.95798,9.39047,2750,5140],[46.95799,9.39049,2749,5143],[46.95803,9.39044,2748,5149],[46.95812,9.39039,2743,5162],[46.95819,9.3905,2739,5173],[46.95828,9.39062,2730,5187],[46.95854,9.39091,2724,5226],[46.95877,9.39107,2722,5255],[46.95902,9.39119,2714,5288],[46.95914,9.39148,2713,5315],[46.9593,9.39165,2710,5346],[46.95943,9.39133,2700,5377],[46.95947,9.39127,2697,5389],[46.95957,9.39131,2691,5415],[46.95964,9.39119,2688,5427],[46.9597,9.39111,2683,5435],[46.95976,9.39098,2676,5454],[46.9598,9.391,2674,5460],[46.95983,9.39103,2674,5464],[46.95981,9.39115,2670,5482],[46.95975,9.39111,2668,5490],[46.95979,9.39108,2667,5502],[46.95994,9.39111,2660,5532],[46.96003,9.39121,2653,5567],[46.96011,9.39114,2646,5580],[46.96025,9.39129,2639,5601],[46.96025,9.39129,2637,5601],[46.96026,9.39125,2636,5608],[46.96017,9.39128,2637,5627],[46.96029,9.39139,2636,5642],[46.96057,9.39176,2627,5686],[46.96068,9.39226,2622,5732],[46.96108,9.39279,2614,5797],[46.9616,9.39308,2601,5866],[46.96204,9.39332,2592,5925],[46.9624,9.39322,2581,5973],[46.96271,9.39315,2571,6012],[46.96319,9.39321,2563,6071],[46.96365,9.39346,2560,6126],[46.96401,9.39372,2551,6178],[46.96434,9.39409,2541,6227],[46.96462,9.39436,2531,6269],[46.96473,9.39441,2525,6283],[46.96489,9.39452,2517,6308],[46.96516,9.39486,2508,6359],[46.9655,9.39504,2501,6402],[46.96587,9.39495,2491,6447],[46.96634,9.39486,2483,6502],[46.96683,9.3947,2480,6560],[46.96697,9.39493,2478,6591],[46.96707,9.39494,2477,6602],[46.96734,9.39514,2478,6641],[46.96759,9.39527,2482,6673],[46.96775,9.39548,2489,6706],[46.96776,9.39549,2489,6708],[46.96799,9.39553,2483,6736],[46.9681,9.39582,2481,6770],[46.96839,9.39613,2484,6812],[46.9686,9.3962,2488,6837],[46.96889,9.39634,2491,6872],[46.96907,9.3967,2490,6912],[46.96936,9.39693,2488,6951],[46.96962,9.39713,2490,6986],[46.96998,9.39736,2490,7032],[46.9704,9.39746,2490,7081],[46.97073,9.39744,2490,7120],[46.97105,9.39759,2491,7163],[46.97137,9.39769,2494,7201],[46.97153,9.3978,2497,7223],[46.97178,9.39847,2499,7286],[46.972,9.39903,2491,7337],[46.97222,9.39951,2482,7381],[46.97267,9.40013,2471,7453],[46.97291,9.40038,2462,7488],[46.97305,9.40059,2453,7511],[46.97335,9.40101,2441,7561],[46.97291,9.40107,2431,7613],[46.97269,9.4012,2422,7663],[46.97317,9.40155,2413,7723],[46.97313,9.40175,2404,7780],[46.97321,9.40197,2395,7837],[46.97325,9.40222,2384,7888],[46.97322,9.40235,2378,7911],[46.97331,9.40259,2368,7955],[46.97359,9.40282,2357,8004],[46.97385,9.40334,2348,8055],[46.97381,9.40351,2342,8082],[46.97392,9.40398,2334,8122],[46.97403,9.40449,2322,8165],[46.97421,9.40501,2312,8214],[46.97444,9.40526,2301,8247],[46.97468,9.40552,2289,8288],[46.97529,9.40578,2284,8364],[46.97591,9.40617,2287,8440],[46.97648,9.40654,2288,8509],[46.97672,9.40731,2291,8575],[46.97691,9.40741,2296,8598],[46.97702,9.40783,2295,8634],[46.97736,9.40856,2295,8702],[46.97761,9.40886,2290,8739],[46.97781,9.40966,2282,8807],[46.97821,9.41039,2272,8879],[46.97863,9.41107,2265,8952],[46.97889,9.41183,2266,9022],[46.9792,9.41259,2262,9094],[46.97929,9.41345,2252,9165],[46.97881,9.41408,2243,9240],[46.97858,9.41484,2234,9304],[46.97881,9.41565,2233,9375],[46.97888,9.41646,2230,9441],[46.97899,9.41662,2231,9458]];window.__T=T;const END_LABEL='';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  if(map.dataset.lf)return;
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Pizolhütte</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Pizol, 2844 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+if(window.L){
+const T=window.__T,el=document.getElementById('map'),prof=document.getElementById('prof');
+el.dataset.lf=1;el.innerHTML='';el.classList.add('lf');el.removeAttribute('role');el.setAttribute('aria-label','Topographic map of the route');
+const m=L.map(el,{scrollWheelZoom:false});m.attributionControl.setPrefix(false);
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+m.on('focus click',()=>m.scrollWheelZoom.enable());m.on('blur mouseout',()=>m.scrollWheelZoom.disable());
+const pts=T.map(p=>[p[0],p[1]]);
+L.polyline(pts,{color:'#fff',weight:7,opacity:.9}).addTo(m);
+const line=L.polyline(pts,{color:'#ff5b3e',weight:4}).addTo(m);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]),last=T[T.length-1];
+L.circleMarker(pts[0],{radius:7,color:'#16191d',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip("Pizolhütte",{permanent:true,direction:'left',className:'lbl',offset:[-8,0]});
+const END_LABEL="";
+if(END_LABEL)L.circleMarker([last[0],last[1]],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1}).addTo(m).bindTooltip(END_LABEL,{permanent:true,direction:'right',className:'lbl',offset:[8,0]});
+L.circleMarker([hi[0],hi[1]],{radius:8,color:'#fff',weight:3,fillColor:'#ff5b3e',fillOpacity:1}).addTo(m).bindTooltip("Pizol, 2844 m",{permanent:true,direction:'top',className:'lbl',offset:[0,-8]});
+m.fitBounds(line.getBounds(),{padding:[40,40]});
+new ResizeObserver(()=>m.invalidateSize()).observe(el);
+const dot=L.circleMarker(pts[0],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1});
+const D=last[3];
+prof.addEventListener('pointermove',e=>{const r=prof.getBoundingClientRect(),d=Math.max(0,Math.min(1,(e.clientX-r.left-48)/(r.width-64)))*D;
+  let b=T[0];for(const p of T){if(Math.abs(p[3]-d)<Math.abs(b[3]-d))b=p}dot.setLatLng([b[0],b[1]]).addTo(m)});
+prof.addEventListener('pointerleave',()=>dot.remove());
+}
+</script>
+</body>
+</html>

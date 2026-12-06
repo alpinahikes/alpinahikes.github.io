@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitznauerstock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE everyday: a hiking journal, calm and outdoorsy, photo-led
+   IDEA a printed trail sheet: big photo, stats like a signpost, the route drawn below
+   PICTURE the cirque wall full-bleed; then the route map and elevation profile drawn from the GPX
+   COLOUR limestone grey ground, ink near-black, sky blue support, alpenglow orange accent (#FF5B3E, the video cursor colour)
+   TYPE Barlow Condensed (the brand's video font) + Barlow
+   LAYOUT hero full-bleed with title low-left; stats band; video; route map beside profile; gallery strip; practical info; footer */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121518);--ink:light-dark(#16191d,#eceae4);--mute:light-dark(#5d6168,#a3a8ae);--line:light-dark(#d9d7d0,#2a2f35);--card:light-dark(#ffffff,#1a1e22);--sky:light-dark(#4a7fc1,#8fb6ea);--glow:#ff5b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num,.nav,.kick{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(88svh,780px);color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:#2d3238 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.45) 0%,rgba(10,14,20,0) 22%,rgba(10,14,20,0) 52%,rgba(10,14,20,.72) 100%)}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px);font-size:19px;letter-spacing:.02em}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{text-decoration:none;opacity:.92}
+.nav a:hover{opacity:1;text-decoration:underline}
+.htxt{padding:0 max(5vw,16px) clamp(28px,5vw,56px)}
+.kick{font-size:20px;font-weight:600;opacity:.9;margin:0 0 6px}
+.hero h1{font-size:clamp(46px,8vw,96px);line-height:.98;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.hero p{max-width:620px;font-size:18px;margin:14px 0 0;opacity:.95}
+.stats{background:var(--ink);color:var(--bg)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 28px}
+.sg div{border-left:3px solid var(--glow);padding-left:12px}
+.num{font-size:clamp(30px,3.6vw,42px);font-weight:600;line-height:1.05;white-space:nowrap}
+.lab{font-size:14px;opacity:.75}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 18px;font-weight:700;text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.video{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#222}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .2s}
+.video:hover .play span{transform:scale(1.08)}
+.prose p{margin:0 0 14px;max-width:68ch}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:0 0 16px;display:inline-block}
+.map{position:relative;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prof{position:relative;height:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.map:not(.lf) svg,.prof svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 18px;border-radius:8px;background:var(--glow);color:#fff;font-weight:600;text-decoration:none;min-height:44px}
+.dl:focus-visible,.gbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:12px 0 0;max-width:60ch}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 clamp(200px,24vw,280px);margin:0;scroll-snap-align:start}
+.gal img{aspect-ratio:9/16;object-fit:cover;border-radius:8px;width:100%}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.gbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.info h3{font:600 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.info p{margin:0;font-size:16px}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer img{height:26px;width:auto}
+.dark-only{display:none}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:78svh}.nav ul{gap:14px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.play span{transition:none}}
+.map.lf{aspect-ratio:1/1;overflow:hidden;z-index:0}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-container{font:14px/1.4 Barlow,sans-serif}
+.leaflet-tooltip.lbl{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px "Barlow Condensed",sans-serif;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.prof{cursor:crosshair}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="nav" aria-label="Site">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <ul><li><a href="../../">Hikes</a></li><li><a href="#route">Route</a></li><li><a href="../../#map">Map</a></li><li><a href="https://www.instagram.com/alpinahikes/">Instagram</a></li><li><a href="https://www.youtube.com/@alpinahikes">YouTube</a></li></ul>
+  </nav>
+  <div class="htxt">
+    <p class="kick">Hike #7 · Vitznau, Switzerland · 11 April 2026</p>
+    <h1>Vitznauerstock</h1>
+    <p>A steep spring traverse above Lake Lucerne, with gullies and ladders up to the Vitznauerstock and down to Wissifluh.</p>
+  </div>
+</header>
+
+<section class="band stats" aria-label="At a glance">
+  <div class="wrap sg">
+    <div><div class="num">T4</div><div class="lab">SAC difficulty</div></div>
+    <div><div class="num">7.9 km</div><div class="lab">Distance</div></div>
+    <div><div class="num">↑ 750 m</div><div class="lab">Ascent (↓ 570 m)</div></div>
+    <div><div class="num">1452 m</div><div class="lab">Highest point</div></div>
+    <div><div class="num">4 h 15</div><div class="lab">Total time, with stops</div></div>
+    <div><div class="num">Traverse</div><div class="lab">Mittlerschwanden to Wissifluh</div></div>
+  </div>
+</section>
+
+<section class="band" id="hikes">
+  <div class="wrap two">
+    <div>
+      <h2>Ladders above the lake</h2>
+      <div class="prose">
+        <p>We started at Mittlerschwanden, above Vitznau, on green spring meadows. The limestone cliffs of the Vitznauerstock rose straight above us, and fog still lay over the lake.</p>
+        <p>The path soon becomes steep. It climbs through forest and a rocky gully, and on the steepest part metal ladders help you up the rock.</p>
+        <p>From the top, at 1452 m, Lake Lucerne opens up below with the Bürgenstock and Pilatus behind. We went down to Wissifluh and took the small cable car back to the lake.</p>
+      </div>
+    </div>
+    <div>
+      <a class="video" href="https://www.instagram.com/alpinahikes/" aria-label="Watch the reel on Instagram">
+        <img src="img/video.jpg" alt="Vitznauerstock">
+        <span class="play"><span><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></span>
+      </a>
+      <p class="lab" style="margin-top:8px">The reel from this day, on Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="route" style="padding-top:0">
+  <div class="wrap">
+    <h2>The route</h2>
+    <div class="two">
+      <div class="map" id="map" role="img" aria-label="Route map drawn from the GPS track"></div>
+      <div>
+        <div class="prof" id="prof" role="img" aria-label="Elevation profile" style="margin-top:0"></div>
+        <div class="prose" style="margin-top:18px">
+          <p>About 750 m of climbing on a short but steep route. The gully and the ladders need a sure foot and no fear of heights; we rate it T3 to T4. Not a route for wet days, when the rock and roots get slippery.</p>
+        </div>
+        <a class="dl" href="2026-04-11_Vitznauerstock.gpx" download>Download the GPX</a>
+        <p class="disc">This track is a record of one day, not a route guide. Check it against an official map (for Switzerland: <a href="https://map.geo.admin.ch">swisstopo</a>), look at current conditions and the weather, and judge honestly whether the route suits your experience and fitness. Never follow a GPX blindly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="ghead"><h2>Along the way</h2><div><button class="gbtn" id="prev" aria-label="Previous photo">‹</button> <button class="gbtn" id="next" aria-label="Next photo">›</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Photo gallery">
+      <figure><img src="img/g1.jpg" alt="Setting off above Vitznau" loading="lazy"><figcaption>Setting off above Vitznau</figcaption></figure>
+      <figure><img src="img/g2.jpg" alt="The cliffs of the Vitznauerstock" loading="lazy"><figcaption>The cliffs of the Vitznauerstock</figcaption></figure>
+      <figure><img src="img/g3.jpg" alt="Fog over the lake below" loading="lazy"><figcaption>Fog over the lake below</figcaption></figure>
+      <figure><img src="img/g4.jpg" alt="Up the rocky gully" loading="lazy"><figcaption>Up the rocky gully</figcaption></figure>
+      <figure><img src="img/g5.jpg" alt="Ladders on the steep part" loading="lazy"><figcaption>Ladders on the steep part</figcaption></figure>
+      <figure><img src="img/g6.jpg" alt="Lake Lucerne from the top" loading="lazy"><figcaption>Lake Lucerne from the top</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="info">
+      <div><h3>Getting there</h3><p>Boat or bus to Vitznau, then up to Mittlerschwanden. At the end, the small Wissifluh cable car goes down to Vitznau.</p></div>
+      <div><h3>Season</h3><p>Spring to autumn. In April the lower slopes were green and the top was dry.</p></div>
+      <div><h3>Water and food</h3><p>Little on the way. There is a guesthouse at Wissifluh.</p></div>
+      <div><h3>Good to know</h3><p>The ladders are fixed to the rock. Go up, not down, if you are not used to them.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <img src="../../assets/wordmark.png" alt="Alpina Hikes">
+    <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const T=[[47.0192,8.48258,695,0],[47.01924,8.4829,698,24],[47.01926,8.4832,703,48],[47.01927,8.48351,709,71],[47.01938,8.48373,716,94],[47.01955,8.48375,723,118],[47.01976,8.48371,728,142],[47.01993,8.48359,734,165],[47.02008,8.48344,738,190],[47.02029,8.48336,745,216],[47.02021,8.48365,748,242],[47.02009,8.48392,751,266],[47.01998,8.48416,754,291],[47.01982,8.48434,754,316],[47.01962,8.48448,754,340],[47.01944,8.48461,757,363],[47.01924,8.48475,759,388],[47.01895,8.48492,761,425],[47.0188,8.48526,763,457],[47.01862,8.48543,766,485],[47.01862,8.48574,768,509],[47.01862,8.48603,771,533],[47.0187,8.4863,775,557],[47.01877,8.4866,775,581],[47.01886,8.48687,777,605],[47.01885,8.48718,779,629],[47.01888,8.48751,779,654],[47.01894,8.48777,782,677],[47.01891,8.48808,783,705],[47.01888,8.48839,783,729],[47.01901,8.48863,785,756],[47.01916,8.4888,785,781],[47.01904,8.48898,787,805],[47.01903,8.48919,799,830],[47.01888,8.48949,804,859],[47.01883,8.48978,803,882],[47.01868,8.48979,800,907],[47.01857,8.4896,797,931],[47.01837,8.48952,798,956],[47.0182,8.48929,796,982],[47.01798,8.48931,798,1008],[47.01789,8.48905,798,1033],[47.0177,8.4889,801,1058],[47.0175,8.48889,807,1082],[47.0173,8.48883,812,1107],[47.01711,8.48882,820,1131],[47.01697,8.48872,831,1156],[47.01686,8.4888,834,1180],[47.01671,8.48912,833,1210],[47.01655,8.48927,834,1235],[47.01644,8.48951,835,1264],[47.01631,8.4898,835,1290],[47.01628,8.49015,837,1318],[47.01624,8.49052,838,1349],[47.01607,8.49071,841,1378],[47.01588,8.49093,842,1406],[47.0158,8.49122,842,1431],[47.01586,8.49152,844,1455],[47.01583,8.4918,846,1478],[47.01576,8.49213,848,1505],[47.0158,8.49239,849,1531],[47.01583,8.4927,851,1555],[47.01586,8.49296,855,1580],[47.01583,8.49325,859,1604],[47.01586,8.49356,863,1631],[47.01599,8.49378,872,1654],[47.01587,8.49406,875,1680],[47.01578,8.49435,877,1706],[47.01567,8.49456,882,1731],[47.01554,8.4948,886,1756],[47.01554,8.49502,892,1779],[47.0154,8.49522,898,1805],[47.01522,8.49539,902,1831],[47.01511,8.49565,909,1856],[47.01518,8.49567,915,1882],[47.01503,8.49588,915,1907],[47.01482,8.496,920,1935],[47.01464,8.49624,924,1964],[47.01441,8.49628,927,1989],[47.01423,8.49639,930,2015],[47.01403,8.49634,937,2040],[47.01384,8.49643,945,2063],[47.01369,8.49642,952,2088],[47.01348,8.49633,965,2115],[47.0133,8.49615,976,2140],[47.01313,8.49597,985,2166],[47.01314,8.49604,986,2189],[47.01318,8.49627,993,2214],[47.0131,8.4965,1001,2238],[47.01307,8.4968,1007,2261],[47.01301,8.49689,1010,2285],[47.01321,8.49672,1016,2311],[47.0132,8.49693,1021,2334],[47.01315,8.49723,1026,2358],[47.0131,8.4975,1031,2384],[47.01318,8.49776,1035,2410],[47.01315,8.49806,1039,2434],[47.01313,8.49836,1042,2457],[47.01323,8.49864,1044,2481],[47.01329,8.49894,1048,2505],[47.0134,8.49922,1051,2530],[47.01352,8.49949,1055,2555],[47.01366,8.49975,1058,2580],[47.01378,8.50004,1061,2606],[47.0139,8.50028,1064,2629],[47.01404,8.50054,1067,2654],[47.01419,8.50082,1069,2681],[47.0143,8.50111,1072,2706],[47.01437,8.50142,1075,2731],[47.01441,8.50175,1079,2757],[47.01457,8.50198,1082,2783],[47.01471,8.5022,1085,2808],[47.01467,8.50254,1087,2834],[47.01455,8.50285,1090,2861],[47.01444,8.50318,1093,2889],[47.01438,8.50349,1096,2914],[47.01444,8.50382,1100,2940],[47.01455,8.5041,1104,2965],[47.01473,8.50426,1107,2988],[47.01489,8.50449,1110,3014],[47.01488,8.50481,1108,3039],[47.01484,8.50515,1110,3065],[47.01467,8.50542,1112,3093],[47.01446,8.50557,1115,3122],[47.01432,8.50578,1122,3146],[47.01438,8.50593,1127,3171],[47.01428,8.50616,1130,3195],[47.01419,8.50648,1133,3223],[47.01412,8.50678,1136,3247],[47.01402,8.50705,1139,3271],[47.01382,8.5072,1139,3298],[47.0136,8.50727,1138,3324],[47.01366,8.50729,1139,3349],[47.01353,8.50717,1136,3375],[47.01333,8.50732,1139,3402],[47.01314,8.50754,1141,3430],[47.01299,8.50778,1140,3455],[47.01284,8.50801,1143,3480],[47.01273,8.50828,1146,3505],[47.01255,8.50846,1145,3530],[47.01234,8.50858,1149,3555],[47.01211,8.5087,1145,3582],[47.01188,8.50872,1140,3609],[47.01173,8.50896,1136,3638],[47.01159,8.50926,1136,3667],[47.01142,8.50948,1136,3694],[47.01142,8.50982,1133,3722],[47.01133,8.50997,1132,3749],[47.01109,8.51,1136,3776],[47.01087,8.51008,1137,3802],[47.01064,8.51004,1138,3827],[47.0104,8.50999,1137,3856],[47.0102,8.51011,1138,3880],[47.01002,8.51032,1137,3907],[47.01007,8.51061,1141,3931],[47.01018,8.51087,1145,3954],[47.01025,8.51116,1148,3979],[47.01021,8.51145,1153,4002],[47.01009,8.51172,1158,4027],[47.0099,8.51177,1164,4049],[47.0097,8.5117,1169,4073],[47.00959,8.51167,1174,4099],[47.0094,8.51155,1176,4124],[47.00925,8.51135,1182,4150],[47.00915,8.51105,1185,4176],[47.00909,8.51115,1189,4200],[47.009,8.51125,1193,4225],[47.00881,8.51114,1201,4248],[47.0086,8.51115,1214,4273],[47.00837,8.51119,1224,4300],[47.00817,8.51101,1223,4328],[47.00796,8.51091,1221,4353],[47.00778,8.51076,1227,4377],[47.0076,8.51078,1234,4400],[47.00738,8.5107,1237,4426],[47.00718,8.51069,1245,4449],[47.00707,8.51057,1255,4474],[47.00696,8.51051,1264,4499],[47.007,8.51039,1264,4527],[47.00694,8.51027,1267,4553],[47.00678,8.51012,1279,4579],[47.00665,8.50985,1284,4605],[47.00675,8.50986,1285,4631],[47.00676,8.51012,1287,4657],[47.0066,8.51005,1293,4683],[47.00663,8.51036,1301,4711],[47.00647,8.51015,1307,4735],[47.0063,8.50996,1317,4760],[47.00615,8.50994,1328,4792],[47.00602,8.50993,1335,4817],[47.00581,8.50986,1341,4842],[47.00564,8.50964,1357,4868],[47.00551,8.50946,1366,4892],[47.00535,8.50924,1370,4916],[47.0053,8.50923,1376,4939],[47.00521,8.50913,1378,4965],[47.00517,8.50884,1378,4991],[47.00515,8.50863,1377,5017],[47.00493,8.50852,1392,5044],[47.00476,8.50858,1403,5069],[47.00486,8.5088,1415,5092],[47.00466,8.50887,1426,5118],[47.00444,8.50885,1437,5146],[47.00451,8.50907,1444,5170],[47.00442,8.50879,1438,5198],[47.00434,8.50848,1433,5225],[47.0044,8.50821,1430,5249],[47.00438,8.50805,1420,5276],[47.00425,8.50779,1413,5304],[47.00416,8.50793,1406,5332],[47.00397,8.5079,1391,5358],[47.00391,8.50776,1386,5383],[47.00396,8.50747,1384,5410],[47.00405,8.50726,1383,5434],[47.00403,8.5069,1380,5463],[47.00408,8.50661,1380,5487],[47.00399,8.50632,1378,5514],[47.00388,8.50613,1371,5538],[47.00379,8.50614,1363,5564],[47.00376,8.50592,1357,5590],[47.00365,8.50573,1350,5615],[47.00369,8.50542,1347,5640],[47.00371,8.50513,1347,5668],[47.00372,8.50483,1345,5692],[47.00368,8.50458,1337,5718],[47.00354,8.50438,1325,5744],[47.00343,8.5042,1316,5772],[47.00329,8.50393,1310,5797],[47.00344,8.50387,1295,5824],[47.00331,8.50358,1286,5852],[47.00329,8.50338,1275,5875],[47.00316,8.50323,1263,5902],[47.00336,8.50301,1258,5931],[47.00339,8.50284,1246,5958],[47.00322,8.5027,1241,5982],[47.00332,8.5026,1238,6008],[47.00313,8.50269,1236,6032],[47.00292,8.50277,1232,6057],[47.0029,8.50257,1219,6084],[47.00284,8.5024,1206,6110],[47.00296,8.50213,1204,6136],[47.00296,8.50185,1195,6161],[47.00299,8.50157,1177,6185],[47.0029,8.50133,1171,6212],[47.00271,8.50132,1165,6237],[47.00259,8.50156,1161,6262],[47.00245,8.50183,1161,6289],[47.00227,8.50206,1161,6315],[47.0021,8.50215,1161,6342],[47.00193,8.50243,1162,6371],[47.00174,8.50264,1162,6398],[47.00161,8.50292,1162,6424],[47.00161,8.50289,1161,6449],[47.00164,8.50258,1160,6474],[47.00172,8.50227,1153,6500],[47.00168,8.50195,1146,6525],[47.00168,8.50167,1137,6552],[47.00168,8.50142,1129,6576],[47.00166,8.50116,1122,6601],[47.00165,8.50082,1115,6627],[47.00162,8.50046,1108,6655],[47.00155,8.50013,1103,6681],[47.0015,8.49981,1096,6706],[47.00144,8.4995,1089,6732],[47.00132,8.4992,1084,6759],[47.00126,8.49886,1081,6788],[47.00125,8.49851,1077,6817],[47.00116,8.49813,1074,6850],[47.00114,8.49773,1071,6884],[47.0011,8.4974,1067,6910],[47.0011,8.49709,1061,6936],[47.00114,8.4971,1057,6962],[47.00129,8.49739,1050,6991],[47.00146,8.4976,1045,7016],[47.00163,8.49786,1038,7044],[47.00184,8.49807,1033,7074],[47.00188,8.4979,1027,7100],[47.00191,8.4978,1022,7126],[47.00179,8.49745,1019,7156],[47.00173,8.49709,1015,7185],[47.00168,8.49671,1009,7214],[47.00163,8.49632,1003,7245],[47.00159,8.49594,998,7274],[47.00167,8.49564,993,7300],[47.00176,8.4954,987,7325],[47.00186,8.49573,982,7354],[47.00198,8.49606,978,7384],[47.00217,8.49609,972,7410],[47.00222,8.49579,966,7434],[47.00231,8.49543,960,7463],[47.00245,8.49511,956,7492],[47.00258,8.49481,952,7520],[47.00266,8.49492,951,7547],[47.00265,8.49529,951,7576],[47.00259,8.49566,952,7606],[47.00277,8.49591,953,7633],[47.00292,8.49617,953,7660],[47.00311,8.49637,953,7688],[47.00334,8.49635,952,7714],[47.00348,8.49624,949,7740],[47.00359,8.49606,939,7764],[47.00378,8.49578,919,7794],[47.00399,8.49546,893,7827],[47.00421,8.49515,886,7862],[47.00437,8.49489,867,7889]];window.__T=T;const END_LABEL='Wissifluh';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const map=document.getElementById('map'),prof=document.getElementById('prof');
+const lat0=T[0][0]*Math.PI/180;
+const xs=T.map(p=>p[1]*Math.cos(lat0)),ys=T.map(p=>p[0]);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]);
+function drawMap(){
+  if(map.dataset.lf)return;
+  const W=map.clientWidth,H=map.clientHeight,pad=Math.max(28,W*.08);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0));
+  const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;
+  const P=T.map((p,i)=>[ox+(xs[i]-x0)*k,H-oy-(ys[i]-y0)*k]);
+  const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+  const hiI=T.indexOf(hi),h=P[hiI],s=P[0];
+  const lx=h[0]>W/2?-12:12,an=h[0]>W/2?'end':'start';
+  map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="${css('--sky')}" stroke-width="7" stroke-opacity=".22" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2.5" stroke-linejoin="round"/>`+
+  `<circle cx="${s[0]}" cy="${s[1]}" r="7" fill="${css('--card')}" stroke="${css('--ink')}" stroke-width="2.5"/><text x="${s[0]+12}" y="${s[1]+5}">Mittlerschwanden</text>`+
+  `<circle cx="${h[0]}" cy="${h[1]}" r="8" fill="#ff5b3e"/><text x="${h[0]+lx}" y="${h[1]-10}" text-anchor="${an}">Vitznauerstock, 1452 m</text>`+
+  (END_LABEL?`<circle cx="${P[P.length-1][0]}" cy="${P[P.length-1][1]}" r="7" fill="${css('--ink')}"/><text x="${P[P.length-1][0]+12}" y="${P[P.length-1][1]+18}">${END_LABEL}</text>`:'')+`<text x="${W-14}" y="${H-12}" text-anchor="end">N ↑</text></svg>`;
+}
+function drawProf(){
+  const W=prof.clientWidth,H=prof.clientHeight,l=48,r=16,t=18,b=30;
+  const D=T[T.length-1][3],emin=Math.min(...T.map(p=>p[2])),emax=Math.max(...T.map(p=>p[2])),e0=Math.floor(emin/100)*100-50,e1=Math.ceil(emax/100)*100;
+  const X=d=>l+d/D*(W-l-r),Y=e=>t+(e1-e)/(e1-e0)*(H-t-b);
+  const line=T.map(p=>X(p[3]).toFixed(1)+','+Y(p[2]).toFixed(1)).join('L');
+  let g='';for(let e=Math.ceil(e0/100)*100;e<=e1;e+=100){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css('--line')}"/><text x="${l-8}" y="${Y(e)+5}" text-anchor="end">${e}</text>`}
+  const step=W<520?5:2.5;for(let k=0;k<=D/1000;k+=step){g+=`<text x="${X(k*1000)}" y="${H-8}" text-anchor="middle">${k} km</text>`}
+  prof.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="M${X(0)},${Y(e0)}L${line}L${X(D)},${Y(e0)}Z" fill="${css('--sky')}" fill-opacity=".18"/><path d="M${line}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(hi[3])}" cy="${Y(hi[2])}" r="6" fill="#ff5b3e"/></svg>`;
+}
+const roMap=new ResizeObserver(drawMap);roMap.observe(map);
+const roProf=new ResizeObserver(drawProf);roProf.observe(prof);
+const mo=new MutationObserver(()=>{drawMap();drawProf()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const gal=document.getElementById('gal');
+const go=dir=>{const f=gal.querySelector('figure');const w=f?f.getBoundingClientRect().width+14:280;gal.scrollBy({left:dir*w,behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+if(window.L){
+const T=window.__T,el=document.getElementById('map'),prof=document.getElementById('prof');
+el.dataset.lf=1;el.innerHTML='';el.classList.add('lf');el.removeAttribute('role');el.setAttribute('aria-label','Topographic map of the route');
+const m=L.map(el,{scrollWheelZoom:false});m.attributionControl.setPrefix(false);
+L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Map style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(m);
+m.on('focus click',()=>m.scrollWheelZoom.enable());m.on('blur mouseout',()=>m.scrollWheelZoom.disable());
+const pts=T.map(p=>[p[0],p[1]]);
+L.polyline(pts,{color:'#fff',weight:7,opacity:.9}).addTo(m);
+const line=L.polyline(pts,{color:'#ff5b3e',weight:4}).addTo(m);
+const hi=T.reduce((a,p)=>p[2]>a[2]?p:a,T[0]),last=T[T.length-1];
+L.circleMarker(pts[0],{radius:7,color:'#16191d',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip("Mittlerschwanden",{permanent:true,direction:'left',className:'lbl',offset:[-8,0]});
+const END_LABEL="Wissifluh";
+if(END_LABEL)L.circleMarker([last[0],last[1]],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1}).addTo(m).bindTooltip(END_LABEL,{permanent:true,direction:'right',className:'lbl',offset:[8,0]});
+L.circleMarker([hi[0],hi[1]],{radius:8,color:'#fff',weight:3,fillColor:'#ff5b3e',fillOpacity:1}).addTo(m).bindTooltip("Vitznauerstock, 1452 m",{permanent:true,direction:'top',className:'lbl',offset:[0,-8]});
+m.fitBounds(line.getBounds(),{padding:[40,40]});
+new ResizeObserver(()=>m.invalidateSize()).observe(el);
+const dot=L.circleMarker(pts[0],{radius:7,color:'#fff',weight:3,fillColor:'#16191d',fillOpacity:1});
+const D=last[3];
+prof.addEventListener('pointermove',e=>{const r=prof.getBoundingClientRect(),d=Math.max(0,Math.min(1,(e.clientX-r.left-48)/(r.width-64)))*D;
+  let b=T[0];for(const p of T){if(Math.abs(p[3]-d)<Math.abs(b[3]-d))b=p}dot.setLatLng([b[0],b[1]]).addTo(m)});
+prof.addEventListener('pointerleave',()=>dot.remove());
+}
+</script>
+</body>
+</html>
