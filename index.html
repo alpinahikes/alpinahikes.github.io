@@ -30,14 +30,24 @@ h1,h2,h3,.nav{font-family:"Barlow Condensed",Barlow,sans-serif}
 .hero p{max-width:560px;font-size:18px;margin:12px 0 0}
 h2{font-size:clamp(30px,3.6vw,42px);line-height:1.05;margin:0 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
+.card[hidden]{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
 .card img{aspect-ratio:16/9;object-fit:cover;width:100%}
-.card div{padding:14px 16px 18px}
+.card>div{padding:14px 16px 18px}
 .card h3{font-size:26px;line-height:1.1;margin:0 0 4px}
 .meta{font-size:15px;color:var(--mute)}
 .stats{font:600 18px "Barlow Condensed",sans-serif;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card:hover h3{text-decoration:underline;text-decoration-color:var(--glow)}
 .card:focus-visible,.nav a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.filters{display:none;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:0 0 24px}
+.js .filters{display:flex}
+.filters label{display:flex;flex-direction:column;gap:4px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.filters select{font:500 16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 32px 8px 12px;min-width:150px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.filters select:focus-visible,.filters button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.filters button{font:600 16px "Barlow Condensed",sans-serif;background:none;border:0;color:var(--glow);padding:8px 4px;cursor:pointer}
+.filters button[hidden]{display:none}
+.count{margin-left:auto;font-size:15px;color:var(--mute);padding-bottom:8px}
+.empty{color:var(--mute)}
 footer{background:var(--ink);color:var(--bg)}
 footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
 footer img{height:26px;width:auto}
@@ -58,9 +68,18 @@ footer img{height:26px;width:auto}
 <main class="band" id="hikes">
   <div class="wrap">
     <h2>All hikes</h2>
+    <form class="filters" aria-label="Filter hikes" onsubmit="return false">
+      <label>Country<select id="f-country"><option value="">All</option></select></label>
+      <label>Region<select id="f-region"><option value="">All</option></select></label>
+      <label>SAC level<select id="f-sac"><option value="">All</option></select></label>
+      <label>Highest point<select id="f-elev"><option value="">Any</option><option value="0-1999">Below 2000 m</option><option value="2000-2499">2000 – 2499 m</option><option value="2500-2999">2500 – 2999 m</option><option value="3000-9999">3000 m and above</option></select></label>
+      <button type="button" id="f-clear" hidden>Clear filters</button>
+      <span class="count" id="f-count" aria-live="polite"></span>
+    </form>
+    <p class="empty" id="f-empty" hidden>No hikes match these filters.</p>
     <div class="grid">
 <!-- HIKES: newest first. One <a class="card"> per hike. -->
-      <a class="card" href="hikes/2025-10-05-lac-d-estom/">
+      <a class="card" href="hikes/2025-10-05-lac-d-estom/" data-country="France" data-region="Hautes-Pyrénées" data-sac="T2" data-elev="1782">
         <img src="hikes/2025-10-05-lac-d-estom/img/card.jpg" alt="Lac d'Estom under the clouds" loading="lazy">
         <div>
           <h3>Lac d'Estom</h3>
@@ -68,7 +87,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T2 · ↑ 460 m · 13.4 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-08-09-wildgaerst/">
+      <a class="card" href="hikes/2025-08-09-wildgaerst/" data-country="Switzerland" data-region="Grindelwald" data-sac="T4" data-elev="2891">
         <img src="hikes/2025-08-09-wildgaerst/img/card.jpg" alt="Bachsee and the Schreckhorn from the Wildgärst path" loading="lazy">
         <div>
           <h3>Wildgärst</h3>
@@ -76,7 +95,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T4 · ↑ 990 m · 14.7 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-07-29-monte-moro-pass/">
+      <a class="card" href="hikes/2025-07-29-monte-moro-pass/" data-country="Switzerland" data-region="Saastal" data-sac="T2" data-elev="2868">
         <img src="hikes/2025-07-29-monte-moro-pass/img/card.jpg" alt="Monte Rosa from the Monte Moro Pass" loading="lazy">
         <div>
           <h3>Monte Moro Pass</h3>
@@ -84,7 +103,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T2 · ↑ 720 m · 15.3 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-07-17-melchsee-frutt-hochstollen/">
+      <a class="card" href="hikes/2025-07-17-melchsee-frutt-hochstollen/" data-country="Switzerland" data-region="Melchsee-Frutt" data-sac="T3" data-elev="2481">
         <img src="hikes/2025-07-17-melchsee-frutt-hochstollen/img/card.jpg" alt="Clouds over the Hochstollen ridge" loading="lazy">
         <div>
           <h3>Hochstollen</h3>
@@ -92,7 +111,7 @@ footer img{height:26px;width:auto}
           <div class="stats">T3 · ↑ 580 m · 8.6 km</div>
         </div>
       </a>
-      <a class="card" href="hikes/2025-06-29-bettmerhorn/">
+      <a class="card" href="hikes/2025-06-29-bettmerhorn/" data-country="Switzerland" data-region="Aletsch Arena" data-sac="T4" data-elev="2858">
         <img src="hikes/2025-06-29-bettmerhorn/img/card.jpg" alt="The Aletsch Glacier from the Bettmerhorn ridge" loading="lazy">
         <div>
           <h3>Bettmerhorn</h3>
@@ -110,5 +129,25 @@ footer img{height:26px;width:auto}
     <div>More hikes on <a href="https://www.instagram.com/alpinahikes/">Instagram</a> and <a href="https://www.youtube.com/@alpinahikes">YouTube</a></div>
   </div>
 </footer>
+<script>
+document.documentElement.classList.add('js');
+(()=>{
+const cards=[...document.querySelectorAll('.grid .card')],$=id=>document.getElementById(id);
+const sel={country:$('f-country'),region:$('f-region'),sac:$('f-sac'),elev:$('f-elev')};
+const fill=(el,vals)=>{const cur=el.value;el.length=1;[...new Set(vals)].sort((a,b)=>a.localeCompare(b)).forEach(v=>el.add(new Option(v,v)));el.value=vals.includes(cur)?cur:''};
+fill(sel.country,cards.map(c=>c.dataset.country));fill(sel.sac,cards.map(c=>c.dataset.sac));
+const regions=()=>fill(sel.region,cards.filter(c=>!sel.country.value||c.dataset.country==sel.country.value).map(c=>c.dataset.region));
+const apply=()=>{let n=0;const[lo,hi]=(sel.elev.value||'0-99999').split('-').map(Number);
+cards.forEach(c=>{const d=c.dataset,e=+d.elev,ok=(!sel.country.value||d.country==sel.country.value)&&(!sel.region.value||d.region==sel.region.value)&&(!sel.sac.value||d.sac==sel.sac.value)&&e>=lo&&e<=hi;c.hidden=!ok;n+=ok});
+$('f-count').textContent=n+(n==1?' hike':' hikes');$('f-empty').hidden=n>0;
+const any=Object.values(sel).some(s=>s.value);$('f-clear').hidden=!any;
+const q=new URLSearchParams();for(const k in sel)if(sel[k].value)q.set(k,sel[k].value);try{history.replaceState(null,'',(q.size?'?'+q:location.pathname)+location.hash)}catch(e){}};
+const q=new URLSearchParams(location.search);sel.country.value=q.get('country')||'';regions();
+for(const k of['region','sac','elev'])sel[k].value=q.get(k)||'';
+sel.country.onchange=()=>{regions();apply()};sel.region.onchange=sel.sac.onchange=sel.elev.onchange=apply;
+$('f-clear').onclick=()=>{for(const k in sel)sel[k].value='';regions();apply()};
+apply();
+})();
+</script>
 </body>
 </html>
